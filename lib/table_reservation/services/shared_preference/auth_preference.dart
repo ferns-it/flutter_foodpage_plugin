@@ -3,7 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../models/auth/auth_model.dart';
 
 class AuthPreference {
-  String get storageKey => 'auth_key';
+  String get storageKey => 'table_reservation_auth_key';
   Future<bool> checkAuthKeyIsExist() async {
     final instance = await SharedPreferences.getInstance();
     return instance.containsKey(storageKey);
