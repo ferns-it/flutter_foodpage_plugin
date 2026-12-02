@@ -652,61 +652,108 @@ class DishesController extends ChangeNotifier with BaseController {
         });
       }).toList();
 
-  void whenSelectParentCategory(CategoryData parentCategory) {
-    try {
-      final contains = selectedDishCategories.any((category) {
-        return category.cID == parentCategory.cID;
-      });
-      if (!contains) {
-        selectedDishCategories.add(
-          parentCategory.copyWith(childrens: [...parentCategory.childrens]),
-        );
-        return;
-      }
-      selectedDishCategories.removeWhere((category) {
-        return category.cID != null && category.cID == parentCategory.cID;
-      });
-    } finally {
-      notifyListeners();
+  // void whenSelectParentCategory(CategoryData parentCategory) {
+  //   try {
+  //     final contains = selectedDishCategories.any((category) {
+  //       return category.cID == parentCategory.cID;
+  //     });
+  //     if (!contains) {
+  //       selectedDishCategories.add(
+  //         parentCategory.copyWith(childrens: [...parentCategory.childrens]),
+  //       );
+  //       return;
+  //     }
+  //     selectedDishCategories.removeWhere((category) {
+  //       return category.cID != null && category.cID == parentCategory.cID;
+  //     });
+  //   } finally {
+  //     notifyListeners();
+  //   }
+  // }
+  void whenSelectParentCategory(CategoryData parent) {
+    final index = selectedDishCategories.indexWhere((c) => c.cID == parent.cID);
+
+    if (index >= 0) {
+      // Unselecting a parent also drops its selected children
+      selectedDishCategories.removeAt(index);
+    } else {
+      // Parent only, no children
+      selectedDishCategories.add(parent.copyWith(childrens: <CategoryData>[]));
     }
+    notifyListeners();
   }
 
-  void whenSelectSubCategory(
-    String? parentCId,
-    CategoryData child,
-  ) {
-    try {
-      final parentCategory = selectedDishCategories
-          .firstWhereOrNull((e) => parentCId != null && e.cID == parentCId);
-      if (parentCategory != null) {
-        if (parentCategory.childrens.contains(child)) {
-          parentCategory.childrens.remove(child);
-        } else {
-          parentCategory.childrens.add(child);
-        }
-      }
-    } finally {
-      notifyListeners();
+  void whenSelectSubCategory(String parentId, CategoryData child) {
+    var index = selectedDishCategories.indexWhere((c) => c.cID == parentId);
+
+    // Child picked while its parent isn't selected: add the parent (empty)
+    if (index < 0) {
+      final parent =
+          listOfCategories.firstWhereOrNull((p) => p.cID == parentId);
+      if (parent == null) return;
+      selectedDishCategories.add(parent.copyWith(childrens: <CategoryData>[]));
+      index = selectedDishCategories.length - 1;
     }
+
+    final selectedParent = selectedDishCategories[index];
+    final children = List<CategoryData>.from(selectedParent.childrens);
+    final childIndex = children.indexWhere((c) => c.cID == child.cID);
+
+    if (childIndex >= 0) {
+      children.removeAt(childIndex);
+    } else {
+      children.add(child);
+    }
+
+    selectedDishCategories[index] =
+        selectedParent.copyWith(childrens: children);
+    notifyListeners();
   }
 
-  bool checkParentIsSelected(CategoryData parentCategory) {
-    if (selectedDishCategories.isEmpty) return false;
-    return selectedDishCategories.any((category) {
-      return category.cID == parentCategory.cID;
-    });
-  }
+  bool checkParentIsSelected(CategoryData parent) =>
+      selectedDishCategories.any((c) => c.cID == parent.cID);
 
-  bool checkChildIsSelected(
-    String? parentCId,
-    CategoryData child,
-  ) {
-    if (selectedDishCategories.isEmpty) return false;
-    final parentCategory = selectedDishCategories.firstWhereOrNull((e) {
-      return parentCId != null && e.cID == parentCId;
-    });
-    return parentCategory != null && parentCategory.childrens.contains(child);
+  bool checkChildIsSelected(String parentId, CategoryData child) {
+    final parent =
+        selectedDishCategories.firstWhereOrNull((c) => c.cID == parentId);
+    return parent != null && parent.childrens.any((c) => c.cID == child.cID);
   }
+  // void whenSelectSubCategory(
+  //   String? parentCId,
+  //   CategoryData child,
+  // ) {
+  //   try {
+  //     final parentCategory = selectedDishCategories
+  //         .firstWhereOrNull((e) => parentCId != null && e.cID == parentCId);
+  //     if (parentCategory != null) {
+  //       if (parentCategory.childrens.contains(child)) {
+  //         parentCategory.childrens.remove(child);
+  //       } else {
+  //         parentCategory.childrens.add(child);
+  //       }
+  //     }
+  //   } finally {
+  //     notifyListeners();
+  //   }
+  // }
+
+  // bool checkParentIsSelected(CategoryData parentCategory) {
+  //   if (selectedDishCategories.isEmpty) return false;
+  //   return selectedDishCategories.any((category) {
+  //     return category.cID == parentCategory.cID;
+  //   });
+  // }
+
+  // bool checkChildIsSelected(
+  //   String? parentCId,
+  //   CategoryData child,
+  // ) {
+  //   if (selectedDishCategories.isEmpty) return false;
+  //   final parentCategory = selectedDishCategories.firstWhereOrNull((e) {
+  //     return parentCId != null && e.cID == parentCId;
+  //   });
+  //   return parentCategory != null && parentCategory.childrens.contains(child);
+  // }
 
   void removeParentCategory(String? parentCId) {
     if (parentCId == null) return;

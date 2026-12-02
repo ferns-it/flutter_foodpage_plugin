@@ -32,7 +32,8 @@ class DishModifiersController extends ChangeNotifier with BaseController {
   }
 
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-
+  String? _optionsError;
+  String? get optionsError => _optionsError;
   late TextEditingController groupName;
   late TextEditingController minimumController;
   late TextEditingController maximumController;
@@ -51,8 +52,9 @@ class DishModifiersController extends ChangeNotifier with BaseController {
   }
 
   void removeModifierEntry(int index) {
-    final entry = modifierEntries.removeAt(index);
+    if (modifierEntries.length <= 1) return;
 
+    final entry = modifierEntries.removeAt(index);
     (entry["name"] as TextEditingController).dispose();
     (entry["price"] as TextEditingController).dispose();
 
@@ -96,6 +98,9 @@ class DishModifiersController extends ChangeNotifier with BaseController {
         },
       );
       modifierEntries = List.from(elements);
+      if (modifierEntries.isEmpty) {
+        modifierEntries.add(_createModifierEntry());
+      }
     } finally {
       notifyListeners();
     }
@@ -122,53 +127,49 @@ class DishModifiersController extends ChangeNotifier with BaseController {
   }
 
   Future<void> addOrUpdateModifier({required VoidCallback onSuccess}) async {
+    if (formKey.currentState?.validate() != true) return;
+
+    // Keep only rows that have a name or a price
+    final validEntries = modifierEntries.where((data) {
+      final optionName = (data["name"] as TextEditingController).text.trim();
+      final price = (data["price"] as TextEditingController).text.trim();
+      return optionName.isNotEmpty || price.isNotEmpty;
+    }).toList();
+
+    if (validEntries.isEmpty) {
+      _optionsError = "Add at least one modifier option";
+      notifyListeners();
+      return;
+    }
+    _optionsError = null;
+
     try {
       _isLoading = true;
       notifyListeners();
 
-      if (formKey.currentState?.validate() == true) {
-        final name = groupName.text.trim();
-        final minimum = minimumController.text.trim();
-        final maximum = maximumController.text.trim();
-
-        final payload = AddDishModifiersModel(
-          name: name,
-          minimumRequired: minimum,
-          maximumRequired: maximum,
-          groupItems: modifierEntries.where((data) {
-            final optionName =
-                (data["name"] as TextEditingController).text.trim();
-            final price = (data["price"] as TextEditingController).text.trim();
-
-            // Ignore completely empty modifier rows
-            return optionName.isNotEmpty || price.isNotEmpty;
-          }).mapIndexed((index, data) {
-            final optionName =
-                (data["name"] as TextEditingController).text.trim();
-            final price = (data["price"] as TextEditingController).text.trim();
-
-            return GroupItems(
-              name: optionName,
-              price: price,
-              status: "Active",
-              sort: (index + 1).toString(),
-            );
-          }).toList(),
-        );
-
-        if (editMode) {
-          await DishModifiersService.updateModifiers(
-            _editModifierId!,
-            payload,
+      final payload = AddDishModifiersModel(
+        name: groupName.text.trim(),
+        minimumRequired: minimumController.text.trim(),
+        maximumRequired: maximumController.text.trim(),
+        groupItems: validEntries.mapIndexed((index, data) {
+          return GroupItems(
+            name: (data["name"] as TextEditingController).text.trim(),
+            price: (data["price"] as TextEditingController).text.trim(),
+            status: "Active",
+            sort: (index + 1).toString(),
           );
-        } else {
-          await DishModifiersService.addModifier(payload);
-        }
+        }).toList(),
+      );
 
-        onSuccess();
-        clearFormEntries();
-        listAllModifiers();
+      if (editMode) {
+        await DishModifiersService.updateModifiers(_editModifierId!, payload);
+      } else {
+        await DishModifiersService.addModifier(payload);
       }
+
+      onSuccess();
+      clearFormEntries();
+      listAllModifiers();
     } finally {
       _isLoading = false;
       notifyListeners();

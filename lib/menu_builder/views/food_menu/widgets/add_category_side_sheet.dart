@@ -43,12 +43,23 @@ class AddCategoriesSideSheet extends StatelessWidget {
                     style: textTheme.titleSmall,
                   ),
                   enabled: parentCategory.childrens.isNotEmpty,
-                  leading: Checkbox(
-                    value: controller.checkParentIsSelected(parentCategory),
-                    onChanged: (_) {
-                      controller.whenSelectParentCategory(parentCategory);
-                    },
-                  ),
+                 leading: Checkbox(
+  tristate: true,
+  value: () {
+    final parentSelected = controller.checkParentIsSelected(parentCategory);
+    if (!parentSelected) return false;
+
+    final selectedCount = subCategories
+        .where((c) => controller.checkChildIsSelected(parentCategory.cID??'', c))
+        .length;
+
+    if (subCategories.isEmpty || selectedCount == subCategories.length) {
+      return true;
+    }
+    return selectedCount == 0 ? true : null; // null = partial (dash)
+  }(),
+  onChanged: (_) => controller.whenSelectParentCategory(parentCategory),
+),
                   dense: true,
                   children: <Widget>[
                     ListView.builder(
@@ -60,10 +71,10 @@ class AddCategoriesSideSheet extends StatelessWidget {
                         final category = subCategories[index];
                         return CheckboxListTile(
                           value: controller.checkChildIsSelected(
-                              parentCategory.cID, category),
+                              parentCategory.cID??'', category),
                           onChanged: (_) {
                             controller.whenSelectSubCategory(
-                              parentCategory.cID,
+                              parentCategory.cID??'',
                               category,
                             );
                           },

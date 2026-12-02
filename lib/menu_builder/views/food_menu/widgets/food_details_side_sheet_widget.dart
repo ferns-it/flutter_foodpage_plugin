@@ -143,75 +143,103 @@ class _FoodDetailsSideSheetWidgetState
                             width: double.infinity,
                             child: SegmentedButton<String>(
                               segments: [
-                                ButtonSegment(
+                                _statusSegment(
                                   value: "Online",
-                                  icon: !controller.selectedDish!.onlineEnabled
-                                      ? const Icon(
-                                          Icons.close,
-                                          color: MenuBuilderColors.kMaterialRed,
-                                        )
-                                      : const Icon(
-                                          Icons.check,
-                                          color:
-                                              MenuBuilderColors.kSuccessGreen2,
-                                        ),
-                                  label: Text(
-                                    "Online",
-                                    style: textTheme.labelLarge!.copyWith(
-                                      color: !controller
-                                              .selectedDish!.onlineEnabled
-                                          ? MenuBuilderColors.kMaterialRed
-                                          : MenuBuilderColors.kSuccessGreen2,
-                                    ),
-                                  ),
+                                  label: "Online",
+                                  enabled:
+                                      controller.selectedDish!.onlineEnabled,
                                   tooltip: "Online Status",
+                                  isMobile: isMobile,
+                                  textTheme: textTheme,
                                 ),
-                                ButtonSegment(
+                                _statusSegment(
                                   value: "DineIn",
-                                  icon: !controller.selectedDish!.diningEnabled
-                                      ? const Icon(
-                                          Icons.close,
-                                          color: MenuBuilderColors.kMaterialRed,
-                                        )
-                                      : const Icon(
-                                          Icons.check,
-                                          color:
-                                              MenuBuilderColors.kSuccessGreen2,
-                                        ),
-                                  label: Text(
-                                    "Dine In",
-                                    style: textTheme.labelLarge!.copyWith(
-                                      color: !controller
-                                              .selectedDish!.diningEnabled
-                                          ? MenuBuilderColors.kMaterialRed
-                                          : MenuBuilderColors.kSuccessGreen2,
-                                    ),
-                                  ),
+                                  label: "Dine In",
+                                  enabled:
+                                      controller.selectedDish!.diningEnabled,
                                   tooltip: "DineIn Status",
+                                  isMobile: isMobile,
+                                  textTheme: textTheme,
                                 ),
-                                ButtonSegment(
+                                _statusSegment(
                                   value: "Active",
-                                  icon: !controller.selectedDish!.active
-                                      ? const Icon(
-                                          Icons.close,
-                                          color: MenuBuilderColors.kMaterialRed,
-                                        )
-                                      : const Icon(
-                                          Icons.check,
-                                          color:
-                                              MenuBuilderColors.kSuccessGreen2,
-                                        ),
-                                  label: Text(
-                                    "Active",
-                                    style: textTheme.labelLarge!.copyWith(
-                                      color: !controller.selectedDish!.active
-                                          ? MenuBuilderColors.kMaterialRed
-                                          : MenuBuilderColors.kSuccessGreen2,
-                                    ),
-                                  ),
+                                  label: "Active",
+                                  enabled: controller.selectedDish!.active,
                                   tooltip: "Active Status",
+                                  isMobile: isMobile,
+                                  textTheme: textTheme,
                                 ),
                               ],
+                              // segments: [
+                              //   ButtonSegment(
+                              //     value: "Online",
+                              //     icon: !controller.selectedDish!.onlineEnabled
+                              //         ? const Icon(
+                              //             Icons.close,
+                              //             color: MenuBuilderColors.kMaterialRed,
+                              //           )
+                              //         : const Icon(
+                              //             Icons.check,
+                              //             color:
+                              //                 MenuBuilderColors.kSuccessGreen2,
+                              //           ),
+                              //     label: Text(
+                              //       "Online",
+                              //       style: textTheme.labelLarge!.copyWith(
+                              //         color: !controller
+                              //                 .selectedDish!.onlineEnabled
+                              //             ? MenuBuilderColors.kMaterialRed
+                              //             : MenuBuilderColors.kSuccessGreen2,
+                              //       ),
+                              //     ),
+                              //     tooltip: "Online Status",
+                              //   ),
+                              //   ButtonSegment(
+                              //     value: "DineIn",
+                              //     icon: !controller.selectedDish!.diningEnabled
+                              //         ? const Icon(
+                              //             Icons.close,
+                              //             color: MenuBuilderColors.kMaterialRed,
+                              //           )
+                              //         : const Icon(
+                              //             Icons.check,
+                              //             color:
+                              //                 MenuBuilderColors.kSuccessGreen2,
+                              //           ),
+                              //     label: Text(
+                              //       "Dine In",
+                              //       style: textTheme.labelLarge!.copyWith(
+                              //         color: !controller
+                              //                 .selectedDish!.diningEnabled
+                              //             ? MenuBuilderColors.kMaterialRed
+                              //             : MenuBuilderColors.kSuccessGreen2,
+                              //       ),
+                              //     ),
+                              //     tooltip: "DineIn Status",
+                              //   ),
+                              //   ButtonSegment(
+                              //     value: "Active",
+                              //     icon: !controller.selectedDish!.active
+                              //         ? const Icon(
+                              //             Icons.close,
+                              //             color: MenuBuilderColors.kMaterialRed,
+                              //           )
+                              //         : const Icon(
+                              //             Icons.check,
+                              //             color:
+                              //                 MenuBuilderColors.kSuccessGreen2,
+                              //           ),
+                              //     label: Text(
+                              //       "Active",
+                              //       style: textTheme.labelLarge!.copyWith(
+                              //         color: !controller.selectedDish!.active
+                              //             ? MenuBuilderColors.kMaterialRed
+                              //             : MenuBuilderColors.kSuccessGreen2,
+                              //       ),
+                              //     ),
+                              //     tooltip: "Active Status",
+                              //   ),
+                              // ],
                               selected: const {},
                               emptySelectionAllowed: true,
                               showSelectedIcon: false,
@@ -231,7 +259,7 @@ class _FoodDetailsSideSheetWidgetState
                                 visualDensity:
                                     isMobile ? VisualDensity.compact : null,
                                 padding: isMobile
-                                    ? const EdgeInsets.symmetric(horizontal: 4)
+                                    ? const EdgeInsets.symmetric(horizontal: 2)
                                     : null,
                               ),
                             ),
@@ -520,6 +548,39 @@ class _FoodDetailsSideSheetWidgetState
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  ButtonSegment<String> _statusSegment({
+    required String value,
+    required String label,
+    required bool enabled,
+    required String tooltip,
+    required bool isMobile,
+    required TextTheme textTheme,
+  }) {
+    final color = enabled
+        ? MenuBuilderColors.kSuccessGreen2
+        : MenuBuilderColors.kMaterialRed;
+
+    return ButtonSegment(
+      value: value,
+      tooltip: tooltip,
+      icon: Icon(
+        enabled ? Icons.check : Icons.close,
+        color: color,
+        size: isMobile ? 16 : 20,
+      ),
+      label: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          label,
+          maxLines: 1,
+          softWrap: false,
+          style: (isMobile ? textTheme.labelMedium : textTheme.labelLarge)!
+              .copyWith(color: color),
         ),
       ),
     );

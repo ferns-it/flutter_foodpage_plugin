@@ -465,9 +465,12 @@ class _AddFoodScreenState extends State<AddFoodScreen>
                                 );
                                 Scaffold.of(context).openEndDrawer();
                               },
-                              child: Icon(
-                                FluentIcons.add_20_filled,
-                                color: Theme.of(context).primaryColor,
+                              child: Padding(
+                                padding: const EdgeInsets.all(10.0),
+                                child: Icon(
+                                  FluentIcons.add_20_filled,
+                                  color: Theme.of(context).primaryColor,
+                                ),
                               ),
                             );
                           }),

@@ -224,22 +224,29 @@ class AddUpdateModifierSideSheet extends StatelessWidget {
                                   MenuBuilderValidators.validateModifierPrice,
                             );
 
+                            final canDelete =
+                                controller.modifierEntries.length > 1;
+
                             final deleteButton = InkWell(
                               customBorder: const CircleBorder(),
-                              onTap: () {
-                                controller.removeModifierEntry(index);
-                              },
+                              onTap: canDelete
+                                  ? () => controller.removeModifierEntry(index)
+                                  : null,
                               child: Container(
                                 padding: EdgeInsets.all(isMobile ? 10.0 : 8.0),
                                 margin: const EdgeInsets.only(top: 20.0),
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: MenuBuilderColors.kPrimaryColor
+                                  color: (canDelete
+                                          ? MenuBuilderColors.kPrimaryColor
+                                          : Colors.grey)
                                       .withOpacity(0.1),
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.delete_forever,
-                                  color: MenuBuilderColors.kPrimaryColor,
+                                  color: canDelete
+                                      ? MenuBuilderColors.kPrimaryColor
+                                      : Colors.grey,
                                   size: 22,
                                 ),
                               ),
@@ -252,6 +259,19 @@ class AddUpdateModifierSideSheet extends StatelessWidget {
                                 children: [
                                   nameField,
                                   verticalSpaceSmall,
+                                  if (controller.optionsError != null)
+                                    Padding(
+                                      padding:
+                                          const EdgeInsets.only(bottom: 8.0),
+                                      child: Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: Text(
+                                          controller.optionsError!,
+                                          style: textTheme.bodySmall
+                                              ?.copyWith(color: Colors.red),
+                                        ),
+                                      ),
+                                    ),
                                   Row(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
