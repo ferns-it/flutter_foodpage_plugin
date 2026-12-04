@@ -569,11 +569,11 @@ class _AddFoodScreenState extends State<AddFoodScreen>
             ),
 
             // Choices & Addons
-            if (!controller.isMealType)
-              ChoicesAddonsCard(
-                initialGroups: controller.choiceGroups,
-                onChanged: controller.setChoiceGroups,
-              ),
+            // if (!controller.isMealType)
+            //   ChoicesAddonsCard(
+            //     initialGroups: controller.choiceGroups,
+            //     onChanged: controller.setChoiceGroups,
+            //   ),
 
             // Is Featured Product
             Card(
