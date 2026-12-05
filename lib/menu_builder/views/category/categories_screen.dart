@@ -187,6 +187,7 @@ class _CategoryTreeViewWidgetState extends State<_CategoryTreeViewWidget> {
     final selectedCId = categoryController.selectedCategory?.cID;
 
     return Card(
+      margin: EdgeInsets.zero,
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8),
@@ -194,7 +195,7 @@ class _CategoryTreeViewWidgetState extends State<_CategoryTreeViewWidget> {
       ),
       child: Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: isMobile ? 8 : 20,
+          horizontal: isMobile ? 10 : 20,
           vertical: 10,
         ),
         child: Column(
@@ -208,7 +209,7 @@ class _CategoryTreeViewWidgetState extends State<_CategoryTreeViewWidget> {
                   "All Categories",
                   style: textTheme.titleMedium,
                 ),
-                verticalSpaceMedium,
+                verticalSpaceLarge,
                 isMobile
                     ? SizedBox.shrink()
                     : TextButton(
@@ -301,6 +302,8 @@ class _CategoryTreeViewWidgetState extends State<_CategoryTreeViewWidget> {
       mainAxisSize: MainAxisSize.min,
       children: [
         ListTile(
+          minLeadingWidth: 28,
+          horizontalTitleGap: 6,
           contentPadding: EdgeInsets.only(
             left: level * 20.0,
             right: 4,
@@ -616,6 +619,7 @@ class _BuildAddUpdateCategorySectionState
     }
 
     return Card(
+      margin: EdgeInsets.zero,
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8.0),
