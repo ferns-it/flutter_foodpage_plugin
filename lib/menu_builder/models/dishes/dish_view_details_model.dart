@@ -372,27 +372,6 @@ class VariationData {
       spiceLevel: map['spiceLevel']?.toString(),
     );
   }
-  // factory VariationData.fromMap(Map<String, dynamic> map) {
-  //   log(map.toString());
-  //   return VariationData(
-  //     pvID: map['pvID'] as String,
-  //     name: map['name'] ?? "",
-  //     price: map['price'] as String,
-  //     displayPrice: map['displayPrice'] ?? "",
-  //     ingredients: map['ingredients']?.toString() ?? '',
-  //     isUnlimitedStock: map['isUnlimitedStock'] as String,
-  //     stock: map['stock'] as String,
-  //     allergens: List<Allergen>.from(
-  //       (map['allergens'] ?? []).map<Allergen>(
-  //         (x) => Allergen.fromMap(x as Map<String, dynamic>),
-  //       ),
-  //     ),
-  //     selectedallergens: List<dynamic>.from((map['selectedallergens'] ?? [])),
-  //     allergensMaster: List<dynamic>.from((map['allergensMaster'] ?? [])),
-  //     spiceLevel:
-  //         map['spiceLevel'] != null ? map['spiceLevel'] as String : null,
-  //   );
-  // }
 
   String toJson() => json.encode(toMap());
 

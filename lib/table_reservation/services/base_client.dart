@@ -175,29 +175,6 @@ class BaseClient {
         exception = InternalServerErrorException(message: message);
         break;
     }
-    // switch (type) {
-    //   case DioExceptionType.connectionTimeout:
-    //   case DioExceptionType.sendTimeout:
-    //     exception = ConnectionSlowException();
-    //     break;
-    //   case DioExceptionType.receiveTimeout:
-    //     exception = TimeoutException();
-    //     break;
-    //   case DioExceptionType.badCertificate:
-    //   case DioExceptionType.badResponse:
-    //     exception = InternalServerErrorException(message: message);
-    //     break;
-    //   case DioExceptionType.cancel:
-    //     exception = UserCancelException();
-    //     break;
-    //   case DioExceptionType.connectionError:
-    //     exception = ConnectionLostException();
-    //     break;
-    //   case DioExceptionType.unknown:
-    //     exception = InternalServerErrorException(message: message);
-    //     break;
-    // }
-
     return handler.reject(
       DioException(
         requestOptions: dioError.requestOptions,
