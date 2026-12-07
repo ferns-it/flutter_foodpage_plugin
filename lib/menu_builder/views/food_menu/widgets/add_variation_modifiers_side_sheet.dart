@@ -1,12 +1,15 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_foodpage_plugin/menu_builder/controllers/dishes/dishes_controller.dart';
 import 'package:flutter_foodpage_plugin/menu_builder/controllers/google_ai/gemini_controller.dart';
 import 'package:flutter_foodpage_plugin/menu_builder/core/validators/menu_builder_validators.dart';
+import 'package:flutter_foodpage_plugin/menu_builder/views/food_menu/widgets/build_spice_level_widget.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/menu_builder_app_colors.dart';
+import '../../../core/utils/input_formatters.dart';
 import '../../../core/utils/ui_utils.dart';
 import '../../../widgets/custom_rounded_textfield.dart';
 import 'build_allergens_widget.dart';
@@ -17,10 +20,12 @@ class AddVariationModifiersSideSheet extends StatefulWidget {
   final int index;
 
   @override
-  State<AddVariationModifiersSideSheet> createState() => _AddVariationModifiersSideSheetState();
+  State<AddVariationModifiersSideSheet> createState() =>
+      _AddVariationModifiersSideSheetState();
 }
 
-class _AddVariationModifiersSideSheetState extends State<AddVariationModifiersSideSheet>
+class _AddVariationModifiersSideSheetState
+    extends State<AddVariationModifiersSideSheet>
     with SingleTickerProviderStateMixin {
   late TabController tabController;
 
@@ -50,11 +55,14 @@ class _AddVariationModifiersSideSheetState extends State<AddVariationModifiersSi
       child: Column(
         children: <Widget>[
           OutlinedButton.icon(
-            onPressed: () => controller.addNewVariationFormEntry(),
+            // onPressed: () => controller.addNewVariationFormEntry(),
+            onPressed: () => controller.addNewActiveEntry(),
+            label: Text(controller.isMealType ? "Add Meal" : "Add Variation"),
+
             icon: const Icon(
               FluentIcons.add_24_filled,
             ),
-            label: const Text("Add Variation"),
+            // label: const Text("Add Variation"),
             style: OutlinedButton.styleFrom(
               textStyle: textTheme.titleMedium,
               foregroundColor: MenuBuilderColors.kBlue,
@@ -68,11 +76,16 @@ class _AddVariationModifiersSideSheetState extends State<AddVariationModifiersSi
               autovalidateMode: AutovalidateMode.onUserInteraction,
               child: ListView.separated(
                 padding: EdgeInsets.zero,
-                itemCount: controller.variationsFormEntries.length,
+                // itemCount: controller.variationsFormEntries.length,
+                itemCount: controller.activeEntries.length,
                 itemBuilder: (context, index) {
-                  final entry = controller.variationsFormEntries[index];
+                  final entry = controller.activeEntries[index];
                   return FoodVariationItem(index: index, entry: entry);
                 },
+                // itemBuilder: (context, index) {
+                //   final entry = controller.variationsFormEntries[index];
+                //   return FoodVariationItem(index: index, entry: entry);
+                // },
                 separatorBuilder: (_, __) {
                   return verticalSpaceSmall;
                 },
@@ -86,7 +99,8 @@ class _AddVariationModifiersSideSheetState extends State<AddVariationModifiersSi
 }
 
 class FoodVariationItem extends StatelessWidget {
-  const FoodVariationItem({super.key, required this.entry, required this.index});
+  const FoodVariationItem(
+      {super.key, required this.entry, required this.index});
 
   final int index;
   final Map<String, dynamic> entry;
@@ -102,6 +116,9 @@ class FoodVariationItem extends StatelessWidget {
     final controller = context.watch<DishesController>();
     final geminiController = context.watch<GeminiController>();
 
+    final isUnlimitedStock = entry["isUnlimitedStock"] as bool? ?? true;
+    final label = controller.isMealType ? "Meal" : "Variation";
+
     return Card(
       child: Padding(
         padding: defaultCardPadding,
@@ -110,10 +127,14 @@ class FoodVariationItem extends StatelessWidget {
           children: <Widget>[
             Row(
               children: <Widget>[
-                Text("Variation ${index + 1}", style: textTheme.titleMedium),
+                // Text("Variation ${index + 1}", style: textTheme.titleMedium),
+                Text("$label ${index + 1}", style: textTheme.titleMedium),
+
                 const Spacer(),
                 InkWell(
-                  onTap: () => controller.duplicateVariationFormEntry(index),
+                  // onTap: () => controller.duplicateVariationFormEntry(index),
+                  onTap: () => controller.duplicateActiveEntry(index),
+
                   child: Container(
                     padding: const EdgeInsets.all(8.0),
                     decoration: BoxDecoration(
@@ -127,11 +148,13 @@ class FoodVariationItem extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (controller.variationsFormEntries.length > 1) ...[
+                // if (controller.variationsFormEntries.length > 1) ...[
+                if (controller.activeEntries.length > 1) ...[
                   horizontalSpaceRegular,
                   InkWell(
                     onTap: () {
-                      controller.removeVariationFormEntry(index);
+                      controller.removeActiveEntry(index);
+                      // controller.removeVariationFormEntry(index);
                     },
                     child: Container(
                       padding: const EdgeInsets.all(8.0),
@@ -162,7 +185,8 @@ class FoodVariationItem extends StatelessWidget {
                     keyboardType: TextInputType.name,
                     textInputAction: TextInputAction.next,
                     validator: MenuBuilderValidators.validateDishName,
-                    textEditingController: entry["name"] as TextEditingController,
+                    textEditingController:
+                        entry["name"] as TextEditingController,
                   ),
                 ),
                 horizontalSpaceRegular,
@@ -174,7 +198,8 @@ class FoodVariationItem extends StatelessWidget {
                     keyboardType: TextInputType.number,
                     textInputAction: TextInputAction.next,
                     validator: MenuBuilderValidators.validatePrice,
-                    textEditingController: entry["price"] as TextEditingController,
+                    textEditingController:
+                        entry["price"] as TextEditingController,
                   ),
                 ),
               ],
@@ -187,36 +212,148 @@ class FoodVariationItem extends StatelessWidget {
               maxLines: 2,
               keyboardType: TextInputType.text,
               textInputAction: TextInputAction.done,
-              textEditingController: entry["ingredients"] as TextEditingController,
-              suffixIcon: geminiController.dishIngredientsGenerating
-                  ? const Padding(
-                      padding: EdgeInsets.all(10.0),
-                      child: SizedBox(
-                        height: 26.0,
-                        width: 26.0,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                        ),
-                      ),
-                    )
-                  : IconButton(
-                      onPressed: () async {
-                        final name = entry["name"].text;
-                        if (name.isEmpty) {
-                          Fluttertoast.showToast(msg: "Dish Name cannot be empty!");
-                          return;
-                        }
-                        final generatedContent = await geminiController.generateDishIngredients(name);
-                        if (generatedContent != null) {
-                          entry["ingredients"].text = generatedContent;
-                        }
-                      },
-                      icon: const Icon(FluentIcons.sparkle_24_regular),
-                    ),
+              textEditingController:
+                  entry["ingredients"] as TextEditingController,
+              // suffixIcon: geminiController.dishIngredientsGenerating
+              //     ? const Padding(
+              //         padding: EdgeInsets.all(10.0),
+              //         child: SizedBox(
+              //           height: 26.0,
+              //           width: 26.0,
+              //           child: CircularProgressIndicator(
+              //             strokeWidth: 2.5,
+              //           ),
+              //         ),
+              //       )
+              //     : IconButton(
+              //         onPressed: () async {
+              //           final name = entry["name"].text;
+              //           if (name.isEmpty) {
+              //             Fluttertoast.showToast(
+              //                 msg: "Dish Name cannot be empty!");
+              //             return;
+              //           }
+              //           final generatedContent = await geminiController
+              //               .generateDishIngredients(name);
+              //           if (generatedContent != null) {
+              //             entry["ingredients"].text = generatedContent;
+              //           }
+              //         },
+              //         icon: const Icon(FluentIcons.sparkle_24_regular),
+              //       ),
+            ),
+            verticalSpaceRegular,
+            Padding(
+              padding: const EdgeInsets.only(left: 2.0),
+              child: Text(
+                "Stock",
+                style: textTheme.titleSmall!.copyWith(
+                  color: Colors.grey.shade700,
+                ),
+              ),
+            ),
+            Row(
+              children: [
+                Checkbox(
+                  value: isUnlimitedStock,
+                  onChanged: (value) {
+                    if (value != null) {
+                      controller.onChangeActiveUnlimitedStock(index, value);
+                      // controller.onChangeVariationUnlimitedStock(
+                      //   index,
+                      //   value,
+                      // );
+                    }
+                  },
+                ),
+                const Text("Unlimited Stock"),
+              ],
+            ),
+            if (!isUnlimitedStock) ...[
+              verticalSpaceSmall,
+              CustomRoundedTextField.topText(
+                topText: "Quantity",
+                hintText: "Enter quantity",
+                borderRadius: BorderRadius.circular(8.0),
+                keyboardType: TextInputType.number,
+                textInputAction: TextInputAction.next,
+                textEditingController:
+                    entry["quantity"] as TextEditingController,
+              ),
+            ],
+            verticalSpaceRegular,
+            BuildSpiceLevelWidget(
+              index: index,
             ),
             verticalSpaceRegular,
             BuildAllergensWidget(index: index),
             verticalSpaceRegular,
+            verticalSpaceRegular,
+            if (controller.isMealType) ...[
+              Container(
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.grey.shade200),
+                  borderRadius: BorderRadius.circular(8.0),
+                ),
+                width: double.infinity,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Container(
+                      height: 40,
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 8.0,
+                        horizontal: 10.0,
+                      ),
+                      color: MenuBuilderColors.kWhite2,
+                      child: Center(
+                        child: Text(
+                          "Master Addons",
+                          style: textTheme.titleMedium,
+                        ),
+                      ),
+                    ),
+                    verticalSpaceSmall,
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                      child: Wrap(
+                        spacing: 8.0,
+                        runSpacing: 0.0,
+                        children: controller.listOfMasterAddons.map((addon) {
+                          final backgroundColor =
+                              MenuBuilderColors.kGrey.withOpacity(0.1);
+                          if (addon.title == null || addon.id == null) {
+                            return const SizedBox.shrink();
+                          }
+                          return FilterChip(
+                            label: Text(addon.title ?? ""),
+                            selected: (entry["addons"] as List<String>)
+                                .contains(addon.id),
+                            selectedColor: backgroundColor,
+                            backgroundColor: backgroundColor,
+                            labelStyle: textTheme.titleSmall!.copyWith(
+                              color: Colors.grey.shade600,
+                            ),
+                            color: WidgetStateProperty.resolveWith((states) {
+                              if (states.contains(WidgetState.selected)) {
+                                return backgroundColor;
+                              }
+                              return null;
+                            }),
+                            checkmarkColor: Colors.grey.shade600,
+                            onSelected: (_) =>
+                                controller.onToggleMealAddon(index, addon.id!),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                    verticalSpaceRegular,
+                  ],
+                ),
+              ),
+              verticalSpaceRegular,
+            ],
           ],
         ),
       ),
@@ -269,6 +406,9 @@ class AddModifiersFormWidget extends StatelessWidget {
               borderRadius: BorderRadius.circular(8.0),
               keyboardType: TextInputType.name,
               textInputAction: TextInputAction.next,
+              inputFormatters: const <TextInputFormatter>[
+                NoEmojiTextInputFormatter(),
+              ],
             ),
             verticalSpaceTiny,
             Padding(
@@ -305,6 +445,9 @@ class AddModifiersFormWidget extends StatelessWidget {
                           keyboardType: TextInputType.name,
                           textInputAction: TextInputAction.next,
                           fillColor: MenuBuilderColors.kWhite,
+                          inputFormatters: const <TextInputFormatter>[
+                            NoEmojiTextInputFormatter(),
+                          ],
                         ),
                       ),
                       horizontalSpaceRegular,
@@ -312,7 +455,7 @@ class AddModifiersFormWidget extends StatelessWidget {
                         flex: 2,
                         child: CustomRoundedTextField.topText(
                           topText: "Price",
-                          hintText: "£0.00",
+                          hintText: "0.00",
                           borderRadius: BorderRadius.circular(8.0),
                           keyboardType: TextInputType.name,
                           textInputAction: TextInputAction.next,
@@ -325,7 +468,8 @@ class AddModifiersFormWidget extends StatelessWidget {
                         margin: const EdgeInsets.only(top: 20.0),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: MenuBuilderColors.kPrimaryColor.withOpacity(0.25),
+                          color:
+                              MenuBuilderColors.kPrimaryColor.withOpacity(0.25),
                         ),
                         child: const Icon(
                           Icons.delete_forever,
@@ -347,6 +491,9 @@ class AddModifiersFormWidget extends StatelessWidget {
                           keyboardType: TextInputType.name,
                           textInputAction: TextInputAction.next,
                           fillColor: MenuBuilderColors.kWhite,
+                          inputFormatters: const <TextInputFormatter>[
+                            NoEmojiTextInputFormatter(),
+                          ],
                         ),
                       ),
                       horizontalSpaceRegular,
@@ -354,7 +501,7 @@ class AddModifiersFormWidget extends StatelessWidget {
                         flex: 2,
                         child: CustomRoundedTextField.topText(
                           topText: "Price",
-                          hintText: "£0.00",
+                          hintText: "0.00",
                           borderRadius: BorderRadius.circular(8.0),
                           keyboardType: TextInputType.name,
                           textInputAction: TextInputAction.next,
@@ -367,7 +514,8 @@ class AddModifiersFormWidget extends StatelessWidget {
                         margin: const EdgeInsets.only(top: 20.0),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: MenuBuilderColors.kPrimaryColor.withOpacity(0.25),
+                          color:
+                              MenuBuilderColors.kPrimaryColor.withOpacity(0.25),
                         ),
                         child: const Icon(
                           Icons.delete_forever,

@@ -76,8 +76,11 @@ class DishViewDetailsModel {
         ),
       ),
       selectedAddonGroups: List.from((map['selectedAddonGroups'] ?? [])),
-      selectedMenuList:
-          List<dynamic>.from((map['selectedMenuList'] as List<dynamic>)),
+      selectedMenuList: map['selectedMenuList'] is List
+          ? List<dynamic>.from(map['selectedMenuList'])
+          : <dynamic>[],
+      // selectedMenuList:
+      //     List<dynamic>.from((map['selectedMenuList'] as List<dynamic>)),
       availability:
           Availability.fromMap(map['availability'] as Map<String, dynamic>),
     );
@@ -279,6 +282,7 @@ class VariationData {
   final List<Allergen> allergens;
   final List<dynamic> selectedallergens;
   final List<dynamic> allergensMaster;
+  final String? spiceLevel;
 
   VariationData({
     required this.pvID,
@@ -291,6 +295,7 @@ class VariationData {
     required this.allergens,
     required this.selectedallergens,
     required this.allergensMaster,
+    required this.spiceLevel,
   });
 
   VariationData copyWith({
@@ -304,6 +309,7 @@ class VariationData {
     List<Allergen>? allergens,
     List<String>? selectedallergens,
     List<String>? allergensMaster,
+    String? spiceLevel,
   }) {
     return VariationData(
       pvID: pvID ?? this.pvID,
@@ -316,6 +322,7 @@ class VariationData {
       allergens: allergens ?? this.allergens,
       selectedallergens: selectedallergens ?? this.selectedallergens,
       allergensMaster: allergensMaster ?? this.allergensMaster,
+      spiceLevel: spiceLevel ?? this.spiceLevel,
     );
   }
 
@@ -331,40 +338,49 @@ class VariationData {
       'allergens': allergens.map((x) => x.toMap()).toList(),
       'selectedallergens': selectedallergens,
       'allergensMaster': allergensMaster,
+      'spiceLevel': spiceLevel,
     };
   }
 
   factory VariationData.fromMap(Map<String, dynamic> map) {
-    log(map.toString());
+    final rawAllergens = map['allergens'];
+
     return VariationData(
-      pvID: map['pvID'] as String,
-      name: map['name'] ?? "",
-      price: map['price'] as String,
-      displayPrice: map['displayPrice'] ?? "",
-      ingredients: map['ingredients'] as String,
-      isUnlimitedStock: map['isUnlimitedStock'] as String,
-      stock: map['stock'] as String,
-      allergens: List<Allergen>.from(
-        (map['allergens'] ?? []).map<Allergen>(
-          (x) => Allergen.fromMap(x as Map<String, dynamic>),
-        ),
-      ),
-      selectedallergens: List<dynamic>.from((map['selectedallergens'] ?? [])),
-      allergensMaster: List<dynamic>.from((map['allergensMaster'] ?? [])),
+      pvID: map['pvID']?.toString() ?? '',
+      name: map['name']?.toString() ?? '',
+      price: map['price']?.toString() ?? '0',
+      displayPrice: map['displayPrice']?.toString() ?? '',
+      ingredients: map['ingredients']?.toString() ?? '',
+      isUnlimitedStock: map['isUnlimitedStock']?.toString() ?? '0',
+      stock: map['stock']?.toString() ?? '0',
+      allergens: rawAllergens is List
+          ? rawAllergens
+              .whereType<Map>()
+              .map(
+                (item) => Allergen.fromMap(
+                  Map<String, dynamic>.from(item),
+                ),
+              )
+              .toList()
+          : <Allergen>[],
+      selectedallergens: map['selectedallergens'] is List
+          ? List<dynamic>.from(map['selectedallergens'])
+          : <dynamic>[],
+      allergensMaster: map['allergensMaster'] is List
+          ? List<dynamic>.from(map['allergensMaster'])
+          : <dynamic>[],
+      spiceLevel: map['spiceLevel']?.toString(),
     );
   }
 
   String toJson() => json.encode(toMap());
-
-  String get formattedAllergens =>
-      allergens.map((e) => e.name).toList().join(", ");
 
   factory VariationData.fromJson(String source) =>
       VariationData.fromMap(json.decode(source) as Map<String, dynamic>);
 
   @override
   String toString() {
-    return 'VariationData(pvID: $pvID, name: $name, price: $price, displayPrice: $displayPrice, ingredients: $ingredients, isUnlimitedStock: $isUnlimitedStock, stock: $stock, allergens: $allergens, selectedallergens: $selectedallergens, allergensMaster: $allergensMaster)';
+    return 'VariationData(pvID: $pvID, name: $name, price: $price, displayPrice: $displayPrice, ingredients: $ingredients, isUnlimitedStock: $isUnlimitedStock, stock: $stock, allergens: $allergens, selectedallergens: $selectedallergens, allergensMaster: $allergensMaster,spiceLevel: $spiceLevel)';
   }
 
   @override
@@ -380,7 +396,8 @@ class VariationData {
         other.stock == stock &&
         listEquals(other.allergens, allergens) &&
         listEquals(other.selectedallergens, selectedallergens) &&
-        listEquals(other.allergensMaster, allergensMaster);
+        listEquals(other.allergensMaster, allergensMaster) &&
+        other.spiceLevel == spiceLevel;
   }
 
   @override
@@ -394,8 +411,32 @@ class VariationData {
         stock.hashCode ^
         allergens.hashCode ^
         selectedallergens.hashCode ^
-        allergensMaster.hashCode;
+        allergensMaster.hashCode ^
+        spiceLevel.hashCode;
   }
+
+  bool get isUnlimited => isUnlimitedStock == '1';
+
+  /// Ids selected for this variation (e.g. ["7"]).
+  List<String> get allergenIds {
+    final source =
+        selectedallergens.isNotEmpty ? selectedallergens : allergensMaster;
+    return source
+        .map((e) => e is Map ? e['id']?.toString() : e?.toString())
+        .whereType<String>()
+        .where((id) => id.isNotEmpty)
+        .toList();
+  }
+
+  /// Looks up the selected ids in the full allergens list.
+  List<Allergen> get selectedAllergenList {
+    final ids = allergenIds.toSet();
+    return allergens.where((a) => ids.contains(a.id)).toList();
+  }
+
+  /// Text to display, e.g. "Allergens 5".
+  String get formattedAllergens =>
+      selectedAllergenList.map((e) => e.name).join(", ");
 }
 
 class Allergen {

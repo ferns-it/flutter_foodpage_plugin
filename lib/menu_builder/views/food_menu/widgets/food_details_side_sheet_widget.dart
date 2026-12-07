@@ -18,10 +18,12 @@ class FoodDetailsSideSheetWidget extends StatefulWidget {
   const FoodDetailsSideSheetWidget({super.key});
 
   @override
-  State<FoodDetailsSideSheetWidget> createState() => _FoodDetailsSideSheetWidgetState();
+  State<FoodDetailsSideSheetWidget> createState() =>
+      _FoodDetailsSideSheetWidgetState();
 }
 
-class _FoodDetailsSideSheetWidgetState extends State<FoodDetailsSideSheetWidget> {
+class _FoodDetailsSideSheetWidgetState
+    extends State<FoodDetailsSideSheetWidget> {
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -52,6 +54,373 @@ class _FoodDetailsSideSheetWidgetState extends State<FoodDetailsSideSheetWidget>
           ),
           child: Stack(
             children: <Widget>[
+              controller.viewDishDetails.when(initial: () {
+                return const SizedBox();
+              }, loading: () {
+                return const Center(child: CircularProgressIndicator());
+              }, completed: (data) {
+                const weekDays = [
+                  'Sunday',
+                  'Monday',
+                  'Tuesday',
+                  'Wednesday',
+                  'Thursday',
+                  'Friday',
+                  'Saturday'
+                ];
+ final timings = data.formattedTiming
+                    .where((timing) => timing.trim().isNotEmpty)
+                    .toList();
+
+                final hasTimings = timings.isNotEmpty;
+                final isAllDay = data.availability.days.contains("all_day");
+                return Positioned.fill(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 28.0,
+                      horizontal: 20.0,
+                    ),
+                    child: ListView(
+                      children: <Widget>[
+                        verticalSpaceSmall,
+                        Center(
+                          child: Container(
+                            height: size.height * 0.2,
+                            width: size.width * 0.15,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(10.0),
+                              image: DecorationImage(
+                                image: NetworkImage(
+                                  controller.selectedDish!.photo,
+                                ),
+                                fit: BoxFit.fill,
+                              ),
+                            ),
+                          ),
+                        ),
+                        verticalSpaceSmall,
+                        Center(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              Text(
+                                controller.selectedDish!.name,
+                                style: textTheme.titleMedium,
+                              ),
+                              horizontalSpaceSmall,
+                              controller.selectedDish!.type == "non veg"
+                                  ? const FaIcon(
+                                      FontAwesomeIcons.drumstickBite,
+                                      color: Color(0xFFA16868),
+                                      size: 20,
+                                    )
+                                  : const FaIcon(
+                                      FontAwesomeIcons.leaf,
+                                      color: Color(0xFF5ca904),
+                                      size: 20,
+                                    ),
+                            ],
+                          ),
+                        ),
+                        verticalSpaceVerySmall,
+                        Center(
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: SegmentedButton<String>(
+                              segments: [
+                                ButtonSegment(
+                                  value: "Online",
+                                  icon: !controller.selectedDish!.onlineEnabled
+                                      ? const Icon(
+                                          Icons.close,
+                                          color: MenuBuilderColors.kMaterialRed,
+                                        )
+                                      : const Icon(
+                                          Icons.check,
+                                          color:
+                                              MenuBuilderColors.kSuccessGreen2,
+                                        ),
+                                  label: Text(
+                                    "Online",
+                                    style: textTheme.labelLarge!.copyWith(
+                                      color: !controller
+                                              .selectedDish!.onlineEnabled
+                                          ? MenuBuilderColors.kMaterialRed
+                                          : MenuBuilderColors.kSuccessGreen2,
+                                    ),
+                                  ),
+                                  tooltip: "Online Status",
+                                ),
+                                ButtonSegment(
+                                  value: "DineIn",
+                                  icon: !controller.selectedDish!.diningEnabled
+                                      ? const Icon(
+                                          Icons.close,
+                                          color: MenuBuilderColors.kMaterialRed,
+                                        )
+                                      : const Icon(
+                                          Icons.check,
+                                          color:
+                                              MenuBuilderColors.kSuccessGreen2,
+                                        ),
+                                  label: Text(
+                                    "Dine In",
+                                    style: textTheme.labelLarge!.copyWith(
+                                      color: !controller
+                                              .selectedDish!.diningEnabled
+                                          ? MenuBuilderColors.kMaterialRed
+                                          : MenuBuilderColors.kSuccessGreen2,
+                                    ),
+                                  ),
+                                  tooltip: "DineIn Status",
+                                ),
+                                ButtonSegment(
+                                  value: "Active",
+                                  icon: !controller.selectedDish!.active
+                                      ? const Icon(
+                                          Icons.close,
+                                          color: MenuBuilderColors.kMaterialRed,
+                                        )
+                                      : const Icon(
+                                          Icons.check,
+                                          color:
+                                              MenuBuilderColors.kSuccessGreen2,
+                                        ),
+                                  label: Text(
+                                    "Active",
+                                    style: textTheme.labelLarge!.copyWith(
+                                      color: !controller.selectedDish!.active
+                                          ? MenuBuilderColors.kMaterialRed
+                                          : MenuBuilderColors.kSuccessGreen2,
+                                    ),
+                                  ),
+                                  tooltip: "Active Status",
+                                ),
+                              ],
+                              selected: const {},
+                              emptySelectionAllowed: true,
+                              showSelectedIcon: false,
+                              onSelectionChanged: (value) {
+                                if (value.firstOrNull == "Active") {
+                                  controller.updateDishStatus();
+                                  return;
+                                }
+                                Fluttertoast.showToast(
+                                    msg: "This feature is under development");
+                              },
+                              style: SegmentedButton.styleFrom(
+                                backgroundColor: MenuBuilderColors.kWhite2,
+                                foregroundColor: MenuBuilderColors.kBlack,
+                                side: const BorderSide(
+                                  color: MenuBuilderColors.kLightGrey,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        verticalSpaceSmall,
+                        Visibility(
+                          visible: !controller.selectedDishDescIsEmpty,
+                          child: _buildExpansionTileContainer(
+                            context,
+                            icon: Icons.notes,
+                            title: "Description",
+                            children: [
+                              const Divider(),
+                              verticalSpaceSmall,
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  removeHtmlTags(
+                                    controller.selectedDish!.description,
+                                  ),
+                                  style: textTheme.bodySmall,
+                                  textAlign: TextAlign.justify,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        verticalSpaceRegular,
+                        _buildExpansionTileContainer(
+                          context,
+                          icon: FluentIcons.info_20_regular,
+                          title: "Basic Info",
+                          children: [
+                            _buildInfoRow(
+                              context,
+                              FluentIcons.food_20_regular,
+                              controller.selectedDish!.name,
+                            ),
+                            if (data.variationData.length != 1)
+                              verticalSpaceRegular,
+                            ...data.variationData
+                                .mapIndexed((index, variation) {
+                              return _buildVariationDetailsTile(
+                                index + 1,
+                                variation,
+                                data.variationData.length != 1,
+                              );
+                            }).toList(),
+                          ],
+                        ),
+                        verticalSpaceRegular,
+                        _buildExpansionTileContainer(
+                          context,
+                          icon: FluentIcons.app_folder_20_regular,
+                          title: "Categories",
+                          children: [
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Wrap(
+                                runSpacing: 2.0,
+                                spacing: 8.0,
+                                children:
+                                    data.formattedCategories.map((category) {
+                                  return Chip(
+                                    label: Text(
+                                      category,
+                                      style: textTheme.labelMedium,
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 4.0),
+                                    backgroundColor: MenuBuilderColors.kWhite,
+                                    side: const BorderSide(
+                                      color: MenuBuilderColors.kLightGrey,
+                                    ),
+                                  );
+                                }).toList(),
+                              ),
+                            )
+                          ],
+                        ),
+                        if (data.selectedAddonGroups.isNotEmpty) ...[
+                          verticalSpaceRegular,
+                          _buildExpansionTileContainer(
+                            context,
+                            icon: FluentIcons.apps_add_in_20_regular,
+                            title: "Addons/Modifiers",
+                            children: [
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: Wrap(
+                                  runSpacing: 5.0,
+                                  spacing: 8.0,
+                                  children:
+                                      data.selectedAddonGroups.map((addon) {
+                                    return _buildFilterChip(
+                                        textTheme, addon["name"]);
+                                  }).toList(),
+                                ),
+                              )
+                            ],
+                          ),
+                        ],
+                        verticalSpaceRegular,
+                        _buildExpansionTileContainer(
+                          context,
+                          icon: FluentIcons.app_folder_20_regular,
+                          title: "Menu Group",
+                          children: data.selectedMenuList.isEmpty
+                              ? [
+                                  Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: _buildFilterChip(
+                                      textTheme,
+                                      "Default",
+                                    ),
+                                  )
+                                ]
+                              : data.selectedMenuList
+                                  .map(
+                                    (menu) => Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: _buildFilterChip(
+                                          textTheme, menu["name"]),
+                                    ),
+                                  )
+                                  .toList(),
+                        ),
+                        verticalSpaceRegular,
+                        _buildExpansionTileContainer(
+                          context,
+                          icon: FluentIcons.clock_20_regular,
+                          title: "Timing Info",
+                          children: [
+                            verticalSpaceVerySmall,
+
+                            // No timing configured: show 24-hour availability.
+                            if (!hasTimings) ...[
+                              _buildInfoRow(
+                                  context,
+                                  FluentIcons.clock_20_regular,
+                                  "Available all day (24 hours)"),
+                            ]
+
+                            // All days with configured timings.
+                            else if (isAllDay) ...[                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  shopController.shopAvailableDaysStartEnd,
+                                  style: Theme.of(context).textTheme.bodyMedium,
+                                ),
+                              ),
+                              verticalSpaceSmall,
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 8.0,
+                                  horizontal: 10.0,
+                                ),
+                                decoration: BoxDecoration(
+                                  border: Border.all(
+                                    color: MenuBuilderColors.kLightGrey,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8.0),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: timings.map((timing) {                                    return Text(
+                                      timing,
+                                      style: textTheme.bodyMedium!.copyWith(
+                                        color: Colors.grey.shade500,
+                                      ),
+                                      textAlign: TextAlign.left,
+                                    );
+                                  }).toList(),
+                                ),
+                              )
+                            ] else ...[
+                              Table(
+                                border: TableBorder.all(
+                                  color: Colors.grey.shade300,
+                                  borderRadius: BorderRadius.circular(4.0),
+                                ),
+                                children: weekDays
+                                    .where(
+                                  (day) => data.availability.days
+                                      .contains(day.toLowerCase()),
+                                )
+                                    .map((day) {
+                                  return _buildMultiDataTableRow(
+                                    context,
+                                    day,
+                                    timings,
+                                  );
+                                }).toList(),
+                              ),
+                            ],
+
+                            verticalSpaceSmall,
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }, error: (String? message, AppExceptions? exceptions) {
+                return Center(child: Text(message ?? "Unknown error"));
+              }),
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16.0,
@@ -107,7 +476,8 @@ class _FoodDetailsSideSheetWidgetState extends State<FoodDetailsSideSheetWidget>
                                 padding: const EdgeInsets.all(10.0),
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: MenuBuilderColors.kPrimaryColor.withOpacity(0.1),
+                                  color: MenuBuilderColors.kPrimaryColor
+                                      .withOpacity(0.1),
                                 ),
                                 child: const Icon(
                                   Icons.delete_forever,
@@ -126,333 +496,6 @@ class _FoodDetailsSideSheetWidgetState extends State<FoodDetailsSideSheetWidget>
                   ],
                 ),
               ),
-              controller.viewDishDetails.when(initial: () {
-                return const SizedBox();
-              }, loading: () {
-                return const Center(child: CircularProgressIndicator());
-              }, completed: (data) {
-                const weekDays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-
-                return Positioned.fill(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 28.0,
-                      horizontal: 20.0,
-                    ),
-                    child: ListView(
-                      children: <Widget>[
-                        verticalSpaceSmall,
-                        Center(
-                          child: Container(
-                            height: size.height * 0.2,
-                            width: size.width * 0.15,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(10.0),
-                              image: DecorationImage(
-                                image: NetworkImage(
-                                  controller.selectedDish!.photo,
-                                ),
-                                fit: BoxFit.fill,
-                              ),
-                            ),
-                          ),
-                        ),
-                        verticalSpaceSmall,
-                        Center(
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              Text(
-                                controller.selectedDish!.name,
-                                style: textTheme.titleMedium,
-                              ),
-                              horizontalSpaceSmall,
-                              controller.selectedDish!.type == "non veg"
-                                  ? const Icon(
-                                      FontAwesomeIcons.drumstickBite,
-                                      color: Color(0xFFA16868),
-                                      size: 20,
-                                    )
-                                  : const Icon(
-                                      FontAwesomeIcons.leaf,
-                                      color: Color(0xFF5ca904),
-                                      size: 20,
-                                    ),
-                            ],
-                          ),
-                        ),
-                        verticalSpaceVerySmall,
-                        Center(
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: SegmentedButton<String>(
-                              segments: [
-                                ButtonSegment(
-                                  value: "Online",
-                                  icon: !controller.selectedDish!.onlineEnabled
-                                      ? const Icon(
-                                          Icons.close,
-                                          color: MenuBuilderColors.kMaterialRed,
-                                        )
-                                      : const Icon(
-                                          Icons.check,
-                                          color: MenuBuilderColors.kSuccessGreen2,
-                                        ),
-                                  label: Text(
-                                    "Online",
-                                    style: textTheme.labelLarge!.copyWith(
-                                      color: !controller.selectedDish!.onlineEnabled
-                                          ? MenuBuilderColors.kMaterialRed
-                                          : MenuBuilderColors.kSuccessGreen2,
-                                    ),
-                                  ),
-                                  tooltip: "Online Status",
-                                ),
-                                ButtonSegment(
-                                  value: "DineIn",
-                                  icon: !controller.selectedDish!.diningEnabled
-                                      ? const Icon(
-                                          Icons.close,
-                                          color: MenuBuilderColors.kMaterialRed,
-                                        )
-                                      : const Icon(
-                                          Icons.check,
-                                          color: MenuBuilderColors.kSuccessGreen2,
-                                        ),
-                                  label: Text(
-                                    "Dine In",
-                                    style: textTheme.labelLarge!.copyWith(
-                                      color: !controller.selectedDish!.diningEnabled
-                                          ? MenuBuilderColors.kMaterialRed
-                                          : MenuBuilderColors.kSuccessGreen2,
-                                    ),
-                                  ),
-                                  tooltip: "DineIn Status",
-                                ),
-                                ButtonSegment(
-                                  value: "Active",
-                                  icon: !controller.selectedDish!.active
-                                      ? const Icon(
-                                          Icons.close,
-                                          color: MenuBuilderColors.kMaterialRed,
-                                        )
-                                      : const Icon(
-                                          Icons.check,
-                                          color: MenuBuilderColors.kSuccessGreen2,
-                                        ),
-                                  label: Text(
-                                    "Active",
-                                    style: textTheme.labelLarge!.copyWith(
-                                      color: !controller.selectedDish!.active
-                                          ? MenuBuilderColors.kMaterialRed
-                                          : MenuBuilderColors.kSuccessGreen2,
-                                    ),
-                                  ),
-                                  tooltip: "Active Status",
-                                ),
-                              ],
-                              selected: const {},
-                              emptySelectionAllowed: true,
-                              showSelectedIcon: false,
-                              onSelectionChanged: (value) {
-                                if (value.firstOrNull == "Active") {
-                                  controller.updateDishStatus();
-                                  return;
-                                }
-                                Fluttertoast.showToast(msg: "This feature is under development");
-                              },
-                              style: SegmentedButton.styleFrom(
-                                backgroundColor: MenuBuilderColors.kWhite2,
-                                foregroundColor: MenuBuilderColors.kBlack,
-                                side: const BorderSide(
-                                  color: MenuBuilderColors.kLightGrey,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        verticalSpaceSmall,
-                        Visibility(
-                          visible: !controller.selectedDishDescIsEmpty,
-                          child: _buildExpansionTileContainer(
-                            context,
-                            icon: Icons.notes,
-                            title: "Description",
-                            children: [
-                              const Divider(),
-                              verticalSpaceSmall,
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: Text(
-                                  removeHtmlTags(
-                                    controller.selectedDish!.description,
-                                  ),
-                                  style: textTheme.bodySmall,
-                                  textAlign: TextAlign.justify,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        verticalSpaceRegular,
-                        _buildExpansionTileContainer(
-                          context,
-                          icon: FluentIcons.info_20_regular,
-                          title: "Basic Info",
-                          children: [
-                            _buildInfoRow(
-                              context,
-                              FluentIcons.food_20_regular,
-                              controller.selectedDish!.name,
-                            ),
-                            if (data.variationData.length != 1) verticalSpaceRegular,
-                            ...data.variationData.mapIndexed((index, variation) {
-                              return _buildVariationDetailsTile(
-                                index + 1,
-                                variation,
-                                data.variationData.length != 1,
-                              );
-                            }).toList(),
-                          ],
-                        ),
-                        verticalSpaceRegular,
-                        _buildExpansionTileContainer(
-                          context,
-                          icon: FluentIcons.app_folder_20_regular,
-                          title: "Categories",
-                          children: [
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: Wrap(
-                                runSpacing: 2.0,
-                                spacing: 8.0,
-                                children: data.formattedCategories.map((category) {
-                                  return Chip(
-                                    label: Text(
-                                      category,
-                                      style: textTheme.labelMedium,
-                                    ),
-                                    padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                    backgroundColor: MenuBuilderColors.kWhite,
-                                    side: const BorderSide(
-                                      color: MenuBuilderColors.kLightGrey,
-                                    ),
-                                  );
-                                }).toList(),
-                              ),
-                            )
-                          ],
-                        ),
-                        if (data.selectedAddonGroups.isNotEmpty) ...[
-                          verticalSpaceRegular,
-                          _buildExpansionTileContainer(
-                            context,
-                            icon: FluentIcons.apps_add_in_20_regular,
-                            title: "Addons/Modifiers",
-                            children: [
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: Wrap(
-                                  runSpacing: 5.0,
-                                  spacing: 8.0,
-                                  children: data.selectedAddonGroups.map((addon) {
-                                    return _buildFilterChip(textTheme, addon["name"]);
-                                  }).toList(),
-                                ),
-                              )
-                            ],
-                          ),
-                        ],
-                        verticalSpaceRegular,
-                        _buildExpansionTileContainer(
-                          context,
-                          icon: FluentIcons.app_folder_20_regular,
-                          title: "Menu Group",
-                          children: data.selectedMenuList.isEmpty
-                              ? [
-                                  Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: _buildFilterChip(
-                                      textTheme,
-                                      "Default",
-                                    ),
-                                  )
-                                ]
-                              : data.selectedMenuList
-                                  .map(
-                                    (menu) => Align(
-                                      alignment: Alignment.centerLeft,
-                                      child: _buildFilterChip(textTheme, menu["name"]),
-                                    ),
-                                  )
-                                  .toList(),
-                        ),
-                        verticalSpaceRegular,
-                        _buildExpansionTileContainer(
-                          context,
-                          icon: FluentIcons.clock_20_regular,
-                          title: "Timing Info",
-                          children: [
-                            verticalSpaceVerySmall,
-                            if (data.availability.days.contains("all_day")) ...[
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: Text(
-                                  shopController.shopAvailableDaysStartEnd,
-                                  style: Theme.of(context).textTheme.bodyMedium,
-                                ),
-                              ),
-                              verticalSpaceSmall,
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 8.0,
-                                  horizontal: 10.0,
-                                ),
-                                decoration: BoxDecoration(
-                                  border: Border.all(
-                                    color: MenuBuilderColors.kLightGrey,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: data.formattedTiming.map((timing) {
-                                    return Text(
-                                      timing,
-                                      style: textTheme.bodyMedium!.copyWith(
-                                        color: Colors.grey.shade500,
-                                      ),
-                                      textAlign: TextAlign.left,
-                                    );
-                                  }).toList(),
-                                ),
-                              )
-                            ] else
-                              Table(
-                                  border: TableBorder.all(
-                                    color: Colors.grey.shade300,
-                                    borderRadius: BorderRadius.circular(4.0),
-                                  ),
-                                  children: weekDays
-                                      .where((day) => data.availability.days.contains(day.toLowerCase()))
-                                      .map((day) {
-                                    return _buildMultiDataTableRow(
-                                      context,
-                                      day,
-                                      data.formattedTiming,
-                                    );
-                                  }).toList()),
-                            verticalSpaceSmall,
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }, error: (String? message, AppExceptions? exceptions) {
-                return Center(child: Text(message ?? "Unknown error"));
-              }),
             ],
           ),
         ),
@@ -529,10 +572,12 @@ class _FoodDetailsSideSheetWidgetState extends State<FoodDetailsSideSheetWidget>
       children: <Widget>[
         Center(
           child: Padding(
-            padding: EdgeInsets.symmetric(vertical: timings.length > 1 ? 14.0 : 8.0),
+            padding:
+                EdgeInsets.symmetric(vertical: timings.length > 1 ? 14.0 : 8.0),
             child: Text(
               day,
-              style: textTheme.bodyMedium!.copyWith(color: Colors.grey.shade500),
+              style:
+                  textTheme.bodyMedium!.copyWith(color: Colors.grey.shade500),
             ),
           ),
         ),
@@ -558,7 +603,8 @@ class _FoodDetailsSideSheetWidgetState extends State<FoodDetailsSideSheetWidget>
     );
   }
 
-  Widget _buildVariationDetailsTile(int number, VariationData data, [bool showCard = true]) {
+  Widget _buildVariationDetailsTile(int number, VariationData data,
+      [bool showCard = true]) {
     return showCard
         ? Card(
             elevation: 0,
@@ -575,7 +621,8 @@ class _FoodDetailsSideSheetWidgetState extends State<FoodDetailsSideSheetWidget>
         : _buildVariationDetailsTileWidget(number, data, showCard);
   }
 
-  Widget _buildVariationDetailsTileWidget(int number, VariationData data, [bool showCard = false]) {
+  Widget _buildVariationDetailsTileWidget(int number, VariationData data,
+      [bool showCard = false]) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -594,7 +641,7 @@ class _FoodDetailsSideSheetWidgetState extends State<FoodDetailsSideSheetWidget>
         _buildInfoRow(
           context,
           FluentIcons.money_20_regular,
-          "£${data.price}",
+          "${data.price}",
           smallText: true,
         ),
         if (data.ingredients.isNotEmpty) ...[
@@ -602,11 +649,22 @@ class _FoodDetailsSideSheetWidgetState extends State<FoodDetailsSideSheetWidget>
           _buildInfoRow(
             context,
             FluentIcons.book_star_20_regular,
-            data.ingredients.trimRight()..trimLeft(),
+            removeHtmlTags(
+              data.ingredients.trimRight()..trimLeft(),
+            ),
             smallText: true,
           ),
         ],
-        if (data.allergens.isNotEmpty) ...[
+        if (data.spiceLevel != 'Not Applicable') ...[
+          verticalSpaceSmall,
+          _buildInfoRow(
+            context,
+            FluentIcons.fire_20_regular,
+            "Spice Level: ${data.spiceLevel}",
+            smallText: true,
+          ),
+        ],
+        if (data.selectedallergens.isNotEmpty) ...[
           verticalSpaceSmall,
           _buildInfoRow(
             context,
@@ -617,9 +675,10 @@ class _FoodDetailsSideSheetWidgetState extends State<FoodDetailsSideSheetWidget>
         ],
         verticalSpaceSmall,
         _buildInfoRow(
-          context,
-          FluentIcons.stack_20_regular,
-          "${data.stock} Stocks Available",
+            context, FluentIcons.stack_20_regular, "Unlimited Stocks Available",
+          // data.isUnlimitedStock == "1"
+          //     ? "Unlimited Stocks Available"
+          //     : "${data.stock} Stocks Available",
           smallText: true,
         ),
       ],

@@ -1,5 +1,7 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_foodpage_plugin/menu_builder/controllers/common/base_controller.dart';
+import 'package:flutter_foodpage_plugin/menu_builder/core/utils/helper_utils.dart';
 import 'package:flutter_gemini/flutter_gemini.dart';
 
 class GeminiController extends ChangeNotifier with BaseController {
@@ -22,9 +24,29 @@ class GeminiController extends ChangeNotifier with BaseController {
       _dishDescriptionGenerating = true;
       notifyListeners();
       final gemini = Gemini.instance;
-      final result =
-          await gemini.text("Write a short description about $dishName");
+      final result = await gemini.text(
+        "Write a short, appealing restaurant menu description for the dish $dishName",
+        modelName: 'models/gemini-3.8-flash',
+      );
       return result?.output;
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 429) {
+        showToastMessage(
+          "Too many requests. Please try again later.",
+        );
+      } else {
+        showToastMessage(
+          "Unable to generate description.",
+        );
+      }
+
+      return null;
+    } catch (e) {
+      showToastMessage(
+        "Unable to generate description.",
+      );
+
+      return null;
     } finally {
       _dishDescriptionGenerating = false;
       notifyListeners();
@@ -37,8 +59,10 @@ class GeminiController extends ChangeNotifier with BaseController {
       _dishDescriptionGenerating = true;
       notifyListeners();
       final gemini = Gemini.instance;
-      final result =
-          await gemini.text("Correct the Writing and Grammar of $content");
+      final result = await gemini.text(
+        "Correct the Writing and Grammar of $content",
+        modelName: 'models/gemini-3.8-flash',
+      );
       return result?.output;
     } finally {
       _dishDescriptionGenerating = false;
@@ -54,8 +78,27 @@ class GeminiController extends ChangeNotifier with BaseController {
       final gemini = Gemini.instance;
       final result = await gemini.text(
         "Write down the ingredients for $dishName, separating the items with commas in the sentence. The sentence should contain only the ingredient details.",
+        modelName: 'models/gemini-3.8-flash',
       );
       return result?.output;
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 429) {
+        showToastMessage(
+          "Too many requests. Please try again later.",
+        );
+      } else {
+        showToastMessage(
+          "Unable to generate ingredients.",
+        );
+      }
+
+      return null;
+    } catch (e) {
+      showToastMessage(
+        "Unable to generate ingredients.",
+      );
+
+      return null;
     } finally {
       _dishIngredientsGenerating = false;
       notifyListeners();

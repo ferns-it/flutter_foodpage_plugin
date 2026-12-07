@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_foodpage_plugin/menu_builder/core/utils/helper_utils.dart';
 import 'package:flutter_foodpage_plugin/menu_builder/core/utils/ui_utils.dart';
 import 'package:flutter_foodpage_plugin/menu_builder/widgets/custom_rounded_textfield.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 
 import '../../../controllers/dishes/dishes_controller.dart';
@@ -104,10 +105,17 @@ class AddAvailabilitySideSheet extends StatelessWidget {
                           final pickedTime = await showTimePicker(
                             context: context,
                             initialTime: TimeOfDay.now(),
-
                           );
                           if (pickedTime == null) return;
-                          controller.onStartTimeChange(index, pickedTime);
+                          // controller.onStartTimeChange(index, pickedTime);
+                          final isValid =
+                              controller.onStartTimeChange(index, pickedTime);
+
+                          if (!isValid && context.mounted) {
+                            Fluttertoast.showToast(
+                              msg: "Start time must be earlier than end time.",
+                            );
+                          }
                         },
                         textEditingController: startTimeController,
                         borderRadius: BorderRadius.circular(4.0),
@@ -133,7 +141,15 @@ class AddAvailabilitySideSheet extends StatelessWidget {
                               initialTime: TimeOfDay.now(),
                             );
                             if (pickedTime == null) return;
-                            controller.onEndTimeChange(index, pickedTime);
+                            final isValid =
+                                controller.onEndTimeChange(index, pickedTime);
+
+                            if (!isValid && context.mounted) {
+                              Fluttertoast.showToast(
+                                msg: "End time must be later than start time.",
+                              );
+                            }
+                            // controller.onEndTimeChange(index, pickedTime);
                           },
                           child: const Icon(
                             Icons.schedule,
