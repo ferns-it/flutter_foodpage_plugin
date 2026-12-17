@@ -47,9 +47,9 @@ class _BaseRootWidgetState extends State<BaseRootWidget> {
       surfaceTintColor: Colors.transparent,
       systemOverlayStyle: SystemUiOverlayStyle.dark,
       automaticallyImplyLeading: false,
-      leading: builderConfig != null
+      leading: builderConfig?.backButton ?? false
           ? IconButton(
-              tooltip: "Back To ${builderConfig.applicationName}",
+              tooltip: "Back To ${builderConfig?.applicationName}",
               icon: const Icon(Icons.arrow_back),
               onPressed: () => Navigator.pop(context),
             )

@@ -6,12 +6,14 @@ class MenuBuilderConfig {
   final DevelopmentMode mode;
   final String geminiAPIKey;
   final String applicationName;
+  final bool backButton;
 
   MenuBuilderConfig({
     required this.authenticationKey,
     required this.geminiAPIKey,
     this.mode = DevelopmentMode.release,
     required this.applicationName,
+    this.backButton = true,
   });
 
   MenuBuilderConfig copyWith({
@@ -19,12 +21,14 @@ class MenuBuilderConfig {
     DevelopmentMode? mode,
     String? geminiAPIKey,
     String? applicationName,
+    bool? backButton,
   }) {
     return MenuBuilderConfig(
       authenticationKey: authenticationKey ?? this.authenticationKey,
       mode: mode ?? this.mode,
       geminiAPIKey: geminiAPIKey ?? this.geminiAPIKey,
       applicationName: applicationName ?? this.applicationName,
+      backButton: backButton ?? this.backButton,
     );
   }
 }
