@@ -11,37 +11,78 @@ class FoodDetailsTile extends StatelessWidget {
   final DishDetails dish;
   final bool showImage;
 
+  static const _placeHolder =
+      'https://theme-assets.getbento.com/sensei/e439fc7.sensei/assets/images/catering-item-placeholder-704x520.png';
+
+  static const _greyscale = ColorFilter.matrix(<double>[
+    0.2126,
+    0.7152,
+    0.0722,
+    0,
+    0,
+    0.2126,
+    0.7152,
+    0.0722,
+    0,
+    0,
+    0.2126,
+    0.7152,
+    0.0722,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+  ]);
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final disabled = !dish.active || dish.isTempDisabled;
 
-    const placeHolder =
-        'https://theme-assets.getbento.com/sensei/e439fc7.sensei/assets/images/catering-item-placeholder-704x520.png';
+    final image = ClipRRect(
+      borderRadius: BorderRadius.circular(8.0),
+      child: ColorFiltered(
+        colorFilter: disabled
+            ? _greyscale
+            : const ColorFilter.mode(Colors.transparent, BlendMode.multiply),
+        child: Image.network(
+          dish.photo,
+          width: 60,
+          height: 60,
+          fit: BoxFit.cover,
+          errorBuilder: (context, _, __) => Image.network(
+            _placeHolder,
+            width: 60,
+            height: 60,
+            fit: BoxFit.cover,
+          ),
+        ),
+      ),
+    );
 
-    // Grayscale filter so the photo also looks unavailable
-    const greyscale = ColorFilter.matrix(<double>[
-      0.2126,
-      0.7152,
-      0.0722,
-      0,
-      0,
-      0.2126,
-      0.7152,
-      0.0722,
-      0,
-      0,
-      0.2126,
-      0.7152,
-      0.0722,
-      0,
-      0,
-      0,
-      0,
-      0,
-      1,
-      0,
-    ]);
+    final name = Text(
+      dish.name,
+      style: textTheme.titleMedium,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+    );
+
+    final description = Text(
+      removeHtmlTags(dish.description),
+      style: textTheme.bodyMedium!.copyWith(color: Colors.grey.shade500),
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+    );
+
+    final price = Text(
+      dish.price,
+      style: textTheme.titleMedium!.copyWith(
+        color: disabled ? Colors.grey : MenuBuilderColors.kPrimaryColor,
+      ),
+    );
 
     return Opacity(
       opacity: disabled ? 0.6 : 1,
@@ -50,62 +91,48 @@ class FoodDetailsTile extends StatelessWidget {
         shadowColor: Colors.grey.withOpacity(0.3),
         color: disabled ? Colors.grey.shade300 : null,
         child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              if (showImage) ...[
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8.0),
-                  child: ColorFiltered(
-                    colorFilter: disabled
-                        ? greyscale
-                        : const ColorFilter.mode(
-                            Colors.transparent, BlendMode.multiply),
-                    child: Image.network(
-                      dish.photo,
-                      height: 60,
-                      errorBuilder: (context, _, __) =>
-                          Image.network(placeHolder, height: 60),
+          padding: const EdgeInsets.all(12.0),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final compact = constraints.maxWidth < 280;
+
+              // Narrow tile: stack everything vertically
+              if (compact) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (showImage) ...[image, horizontalSpaceRegular],
+                        Expanded(child: name),
+                      ],
+                    ),
+                    verticalSpaceTiny,
+                    description,
+                    verticalSpaceTiny,
+                    price,
+                  ],
+                );
+              }
+
+              // Wide tile: image | name + description | price
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (showImage) ...[image, horizontalSpaceRegular],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [name, verticalSpaceTiny, description],
                     ),
                   ),
-                ),
-                horizontalSpaceRegular,
-              ],
-              Expanded(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            dish.name,
-                          ),
-                          verticalSpaceTiny,
-                          Text(
-                            removeHtmlTags(dish.description),
-                            overflow: TextOverflow.ellipsis,
-                            maxLines: 2,
-                          ),
-                          verticalSpaceTiny,
-                        ],
-                      ),
-                    ),
-                    horizontalSpaceRegular,
-                    Text(
-                      dish.price,
-                      style: textTheme.titleMedium!.copyWith(
-                        color: disabled
-                            ? Colors.grey
-                            : MenuBuilderColors.kPrimaryColor,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+                  horizontalSpaceRegular,
+                  price,
+                ],
+              );
+            },
           ),
         ),
       ),

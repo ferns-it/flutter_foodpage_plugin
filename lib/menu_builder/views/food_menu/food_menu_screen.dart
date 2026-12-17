@@ -203,7 +203,13 @@ class _FoodMenuScreenState extends State<FoodMenuScreen> {
                                                   ),
                                                 )
                                               : AlignedGridView.count(
-                                                  crossAxisCount: 2,
+                                                  crossAxisCount:
+                                                      MediaQuery.of(context)
+                                                                  .size
+                                                                  .width <
+                                                              600
+                                                          ? 1
+                                                          : 2,
                                                   mainAxisSpacing: 2,
                                                   crossAxisSpacing: 2,
                                                   itemCount: dishes.length,
