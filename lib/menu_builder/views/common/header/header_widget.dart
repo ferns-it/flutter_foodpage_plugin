@@ -29,9 +29,9 @@ class HeaderWidget extends StatelessWidget {
       child: Row(
         children: <Widget>[
           if (isMobile) ...[
-            if (builderConfig?.backButton ?? false)
+            if (builderConfig != null)
               IconButton(
-                tooltip: "Back To ${builderConfig?.applicationName}",
+                tooltip: "Back To ${builderConfig.applicationName}",
                 onPressed: () => Navigator.pop(context),
                 icon: const Icon(Icons.arrow_back_ios_new_outlined, size: 20),
               )
@@ -61,11 +61,11 @@ class HeaderWidget extends StatelessWidget {
           ] else ...[
             // ---- original tablet layout ----
             horizontalSpaceSmall,
-            if (builderConfig?.backButton ?? false )
+            if (builderConfig != null)
               TextButton.icon(
                 onPressed: () => Navigator.pop(context),
                 icon: const Icon(Icons.arrow_back_ios_new_outlined),
-                label: Text("Back To ${builderConfig?.applicationName}"),
+                label: Text("Back To ${builderConfig.applicationName}"),
               ),
             const Spacer(),
             Visibility(

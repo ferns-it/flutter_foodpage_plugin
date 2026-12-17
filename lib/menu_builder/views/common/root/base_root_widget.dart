@@ -47,9 +47,9 @@ class _BaseRootWidgetState extends State<BaseRootWidget> {
       surfaceTintColor: Colors.transparent,
       systemOverlayStyle: SystemUiOverlayStyle.dark,
       automaticallyImplyLeading: false,
-      leading: builderConfig?.backButton ?? false
+      leading: builderConfig != null
           ? IconButton(
-              tooltip: "Back To ${builderConfig?.applicationName}",
+              tooltip: "Back To ${builderConfig.applicationName}",
               icon: const Icon(Icons.arrow_back),
               onPressed: () => Navigator.pop(context),
             )
@@ -75,7 +75,7 @@ class _BaseRootWidgetState extends State<BaseRootWidget> {
   @override
   Widget build(BuildContext context) {
     final isMobile = ResponsiveUtils.isMobile(context);
-
+    final builderConfig = context.watch<AuthController>().builderConfig;
     return Theme(
       data: menuBuilderTheme(context),
       child: Scaffold(
@@ -99,7 +99,9 @@ class _BaseRootWidgetState extends State<BaseRootWidget> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          const HeaderWidget(),
+                          builderConfig?.header == true
+                              ? HeaderWidget()
+                              : SizedBox.shrink(),
                           verticalSpaceRegular,
                           widget.child,
                         ],
