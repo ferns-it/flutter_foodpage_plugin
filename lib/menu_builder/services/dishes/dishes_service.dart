@@ -168,6 +168,27 @@ class DishesService {
     }
   }
 
+  static Future<Either<AppExceptions, ResponseResult>> changeProductStatus({
+    required String productID,
+    required String status, // "1" = active, "3" = temporarily disabled
+  }) async {
+    try {
+      final response = await BaseClient.put(
+        api: "${ApiEndpoints.updateProductStatus}$productID",
+        needAuth: true,
+        data: json.encode({"status": status}),
+      );
+      return response != null
+          ? const Right(ResponseResult.success)
+          : Left(InternalServerErrorException());
+    } on DioException catch (e) {
+      return Left(e.error is AppExceptions
+          ? e.error as AppExceptions
+          : InternalServerErrorException());
+    } catch (_) {
+      return Left(InternalServerErrorException());
+    }
+  }
   // Add new dish with photo upload (FormData)
   // static Future<Either<AppExceptions, Map<String, dynamic>>>
   //     addNewDishWithPhoto(

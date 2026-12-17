@@ -201,6 +201,8 @@ class DishDetails {
         priceValue.hashCode ^
         categories.hashCode;
   }
+
+  bool get isTempDisabled => activeStatus == '3';
 }
 
 class Category {

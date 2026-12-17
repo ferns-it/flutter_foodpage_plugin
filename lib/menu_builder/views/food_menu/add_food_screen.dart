@@ -195,16 +195,18 @@ class _AddFoodScreenState extends State<AddFoodScreen>
                       Column(
                         children: [
                           descriptionField,
-                          verticalSpaceRegular,
-                          itemCodeField,
+                          // temporarily hidden
+                          // verticalSpaceRegular,
+                          // itemCodeField,
                         ],
                       )
                     else
                       Row(
                         children: <Widget>[
                           Flexible(flex: 2, child: descriptionField),
-                          horizontalSpaceMedium,
-                          Flexible(child: itemCodeField),
+                          // temporarily hidden
+                          // horizontalSpaceMedium,
+                          // Flexible(child: itemCodeField),
                         ],
                       ),
                     verticalSpaceMedium,
@@ -282,41 +284,42 @@ class _AddFoodScreenState extends State<AddFoodScreen>
                           textEditingController:
                               controller.singleVariationIngredientsController,
                         ),
-                        verticalSpaceRegular,
-                        Padding(
-                          padding: const EdgeInsets.only(left: 2.0),
-                          child: Text(
-                            "Stock",
-                            style: textTheme.titleSmall!.copyWith(
-                              color: Colors.grey.shade700,
-                            ),
-                          ),
-                        ),
-                        Row(
-                          children: [
-                            Checkbox(
-                              value: controller.isUnlimitedStock,
-                              onChanged: (value) {
-                                if (value != null) {
-                                  controller.onChangeUnlimitedStock(value);
-                                }
-                              },
-                            ),
-                            const Text("Unlimited Stock"),
-                          ],
-                        ),
-                        if (!controller.isUnlimitedStock) ...[
-                          verticalSpaceSmall,
-                          CustomRoundedTextField.topText(
-                            topText: "Quantity",
-                            hintText: "Enter quantity",
-                            borderRadius: BorderRadius.circular(8.0),
-                            keyboardType: TextInputType.number,
-                            textInputAction: TextInputAction.done,
-                            textEditingController:
-                                controller.quantityController,
-                          ),
-                        ],
+                        // temporarily hidden
+                        // verticalSpaceRegular,
+                        // Padding(
+                        //   padding: const EdgeInsets.only(left: 2.0),
+                        //   child: Text(
+                        //     "Stock",
+                        //     style: textTheme.titleSmall!.copyWith(
+                        //       color: Colors.grey.shade700,
+                        //     ),
+                        //   ),
+                        // ),
+                        // Row(
+                        //   children: [
+                        //     Checkbox(
+                        //       value: controller.isUnlimitedStock,
+                        //       onChanged: (value) {
+                        //         if (value != null) {
+                        //           controller.onChangeUnlimitedStock(value);
+                        //         }
+                        //       },
+                        //     ),
+                        //     const Text("Unlimited Stock"),
+                        //   ],
+                        // ),
+                        // if (!controller.isUnlimitedStock) ...[
+                        //   verticalSpaceSmall,
+                        //   CustomRoundedTextField.topText(
+                        //     topText: "Quantity",
+                        //     hintText: "Enter quantity",
+                        //     borderRadius: BorderRadius.circular(8.0),
+                        //     keyboardType: TextInputType.number,
+                        //     textInputAction: TextInputAction.done,
+                        //     textEditingController:
+                        //         controller.quantityController,
+                        //   ),
+                        // ],
                         verticalSpaceRegular,
                         const BuildSpiceLevelWidget(),
                         verticalSpaceRegular,

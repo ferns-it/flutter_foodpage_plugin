@@ -43,7 +43,8 @@ class DishesController extends ChangeNotifier with BaseController {
   List<MasterAddonsInitialiseSubData> get listOfMasterAddons =>
       _addDishInitializeData?.masterAddons.data ?? [];
 
-  //
+  bool _isUpdatingStatus = false;
+  bool get isUpdatingStatus => _isUpdatingStatus;
   List<CategoryData> get listOfCategories =>
       (_addDishInitializeData?.category.data ?? [])
           .map((category) =>
@@ -110,6 +111,85 @@ class DishesController extends ChangeNotifier with BaseController {
   //   photo = null;
   //   notifyListeners();
   // }
+  bool _imageToggle = true;
+  bool get imageToggle => _imageToggle;
+  bool _showInactiveDishes = false;
+  bool get showInactiveDishes => _showInactiveDishes;
+  void toggleImage() {
+    _imageToggle = !_imageToggle;
+    notifyListeners();
+  }
+
+  void toggleShowInactiveDishes() {
+    _showInactiveDishes = !_showInactiveDishes;
+    notifyListeners();
+  }
+
+  List<DishDetails> get inactiveDishes => (_dishCollection.data?.dishes ?? [])
+      .where((d) => d.isTempDisabled)
+      .toList();
+
+  void _reapplySearch() {
+    final q = searchTextEditingController.text;
+    if (q.isNotEmpty) searchDishes(q);
+  }
+
+  Future<void> changeDishStatus({
+    required String productID,
+    required String status,
+  }) async {
+    if (_isUpdatingStatus) return; // ignore taps while a request is running
+
+    _isUpdatingStatus = true;
+    notifyListeners();
+    try {
+      final response = await DishesService.changeProductStatus(
+        productID: productID,
+        status: status,
+      );
+      response.fold(
+        (error) => Fluttertoast.showToast(msg: error.message),
+        (_) {},
+      );
+      await fetchDishes();
+      _reapplySearch();
+    } finally {
+      _isUpdatingStatus = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> resetTempDisabledDishes() async {
+    final disabled = inactiveDishes;
+    if (disabled.isEmpty || _isUpdatingStatus) return;
+
+    _isUpdatingStatus = true;
+    notifyListeners();
+    try {
+      final results = await Future.wait(disabled.map(
+        (d) => DishesService.changeProductStatus(productID: d.pID, status: '1'),
+      ));
+      final failed = results.where((r) => r.isLeft()).length;
+      if (failed > 0) {
+        Fluttertoast.showToast(msg: "$failed dish(es) could not be reset");
+      }
+      _showInactiveDishes = false;
+      await fetchDishes();
+      _reapplySearch();
+    } finally {
+      _isUpdatingStatus = false;
+      notifyListeners();
+    }
+  }
+
+  /// Double tap: "3" -> "1", "1" -> "3" (same as Online Orders)
+  Future<void> toggleTempDisabled(DishDetails dish) async {
+    if (dish.isTempDisabled) {
+      await changeDishStatus(productID: dish.pID, status: '1');
+    } else if (dish.activeStatus == '1') {
+      await changeDishStatus(productID: dish.pID, status: '3');
+    }
+  }
 
   @override
   Future<void> init() async {
@@ -975,15 +1055,16 @@ class DishesController extends ChangeNotifier with BaseController {
     _addDishInitializeData?.category.data = List.from(newListOfCategories);
     notifyListeners();
   }
-
   List<DishDetails> filterDishesByCategory(CategoryData category) {
-    if (category == allCategory) {
-      return dishesList;
-    }
+    Iterable<DishDetails> list = dishesList;
 
-    return dishesList
-        .where((dish) => dish.categories.any((cat) => cat.cID == category.cID))
-        .toList();
+    if (_showInactiveDishes) {
+      list = list.where((d) => d.isTempDisabled);
+    }
+    if (category != allCategory) {
+      list = list.where((d) => d.categories.any((c) => c.cID == category.cID));
+    }
+    return list.toList();
   }
 
   void searchDishes(String? query) {
@@ -994,11 +1075,10 @@ class DishesController extends ChangeNotifier with BaseController {
       notifyListeners();
       return;
     }
-
+    final q = query.trim().toLowerCase();
     dishesList = dishesCollection
-        .where((dish) => dish.name.toLowerCase().contains(query))
+        .where((dish) => dish.name.toLowerCase().contains(q))
         .toList();
-
     notifyListeners();
   }
 

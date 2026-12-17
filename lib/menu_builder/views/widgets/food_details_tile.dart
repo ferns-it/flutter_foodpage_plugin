@@ -6,79 +6,107 @@ import 'package:flutter_foodpage_plugin/menu_builder/models/dishes/dish_collecti
 import '../../core/utils/ui_utils.dart';
 
 class FoodDetailsTile extends StatelessWidget {
-  const FoodDetailsTile({super.key, required this.dish});
+  const FoodDetailsTile({super.key, required this.dish, this.showImage = true});
 
   final DishDetails dish;
+  final bool showImage;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final disabled = !dish.active || dish.isTempDisabled;
 
     const placeHolder =
         'https://theme-assets.getbento.com/sensei/e439fc7.sensei/assets/images/catering-item-placeholder-704x520.png';
 
-    return Card(
-      elevation: 3,
-      shadowColor: Colors.grey.withOpacity(0.3),
-      color: !dish.active ? Colors.grey.shade100 : null,
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8.0),
-              child: Image.network(
-                dish.photo,
-                height: 60,
-                errorBuilder: (BuildContext context, _, __) {
-                  return Image.network(
-                    placeHolder,
-                    height: 60,
-                  );
-                },
-              ),
-            ),
-            horizontalSpaceRegular,
-            Expanded(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(dish.name, style: textTheme.titleMedium),
-                        verticalSpaceTiny,
-                        Row(
-                          children: <Widget>[
-                            Flexible(
-                              child: Text(
-                                removeHtmlTags(dish.description),
-                                style: textTheme.bodyMedium!.copyWith(
-                                  color: Colors.grey.shade500,
-                                ),
-                                softWrap: true,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+    // Grayscale filter so the photo also looks unavailable
+    const greyscale = ColorFilter.matrix(<double>[
+      0.2126,
+      0.7152,
+      0.0722,
+      0,
+      0,
+      0.2126,
+      0.7152,
+      0.0722,
+      0,
+      0,
+      0.2126,
+      0.7152,
+      0.0722,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+    ]);
+
+    return Opacity(
+      opacity: disabled ? 0.6 : 1,
+      child: Card(
+        elevation: disabled ? 0 : 3,
+        shadowColor: Colors.grey.withOpacity(0.3),
+        color: disabled ? Colors.grey.shade300 : null,
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              if (showImage) ...[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8.0),
+                  child: ColorFiltered(
+                    colorFilter: disabled
+                        ? greyscale
+                        : const ColorFilter.mode(
+                            Colors.transparent, BlendMode.multiply),
+                    child: Image.network(
+                      dish.photo,
+                      height: 60,
+                      errorBuilder: (context, _, __) =>
+                          Image.network(placeHolder, height: 60),
                     ),
                   ),
-                  horizontalSpaceRegular,
-                  Text(
-                    dish.price,
-                    style: textTheme.titleMedium!.copyWith(
-                      color: MenuBuilderColors.kPrimaryColor,
+                ),
+                horizontalSpaceRegular,
+              ],
+              Expanded(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            dish.name,
+                          ),
+                          verticalSpaceTiny,
+                          Text(
+                            removeHtmlTags(dish.description),
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 2,
+                          ),
+                          verticalSpaceTiny,
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                    horizontalSpaceRegular,
+                    Text(
+                      dish.price,
+                      style: textTheme.titleMedium!.copyWith(
+                        color: disabled
+                            ? Colors.grey
+                            : MenuBuilderColors.kPrimaryColor,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
