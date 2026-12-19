@@ -76,9 +76,7 @@ class DishesController extends ChangeNotifier with BaseController {
     }).toList();
   }
 
-  final TextEditingController searchTextEditingController =
-      TextEditingController();
-  bool _searchListenerAttached = false;
+  late TextEditingController searchTextEditingController;
   bool _loadingDishAction = false;
   bool get loadingDishAction => _loadingDishAction;
   CategoryData get allCategory => CategoryData(name: "All", cID: "0");
@@ -204,33 +202,15 @@ class DishesController extends ChangeNotifier with BaseController {
   }
 
   void initializeSearchController() {
-    if (_searchListenerAttached) return;
-    _searchListenerAttached = true;
+    searchTextEditingController = TextEditingController();
     searchTextEditingController.addListener(() {
-      searchDishes(searchTextEditingController.text);
+      final query = searchTextEditingController.text;
+      searchDishes(query);
     });
   }
 
-  void disposeSearchController() {} // disposed in dispose() below
-
-  void initializeAllFormControllers() {
-    nameController.clear();
-    descriptionController.clear();
-    itemCodeController.clear();
-  }
-
-  void disposeAllFormControllers() {} // disposed in dispose() below
-
-  @override
-  void dispose() {
+  void disposeSearchController() {
     searchTextEditingController.dispose();
-    nameController.dispose();
-    descriptionController.dispose();
-    itemCodeController.dispose();
-    quantityController.dispose();
-    singleVariationPriceController.dispose();
-    singleVariationIngredientsController.dispose();
-    super.dispose();
   }
 
   List<ChoiceGroup> choiceGroups = [];
@@ -1001,9 +981,9 @@ class DishesController extends ChangeNotifier with BaseController {
   }
 
   final GlobalKey<FormState> addNewDishFormKey = GlobalKey<FormState>();
-  final TextEditingController nameController = TextEditingController();
-  final TextEditingController descriptionController = TextEditingController();
-  final TextEditingController itemCodeController = TextEditingController();
+  late TextEditingController nameController;
+  late TextEditingController descriptionController;
+  late TextEditingController itemCodeController;
 
   String? _editDishId;
 
@@ -1014,17 +994,17 @@ class DishesController extends ChangeNotifier with BaseController {
     notifyListeners();
   }
 
-  // void initializeAllFormControllers() {
-  //   nameController = TextEditingController();
-  //   descriptionController = TextEditingController();
-  //   itemCodeController = TextEditingController();
-  // }
+  void initializeAllFormControllers() {
+    nameController = TextEditingController();
+    descriptionController = TextEditingController();
+    itemCodeController = TextEditingController();
+  }
 
-  // void disposeAllFormControllers() {
-  //   nameController.dispose();
-  //   descriptionController.dispose();
-  //   itemCodeController.dispose();
-  // }
+  void disposeAllFormControllers() {
+    nameController.dispose();
+    descriptionController.dispose();
+    itemCodeController.dispose();
+  }
 
   Future<void> fetchDishes() async {
     if (_dishCollection.data == null) {
@@ -1075,7 +1055,6 @@ class DishesController extends ChangeNotifier with BaseController {
     _addDishInitializeData?.category.data = List.from(newListOfCategories);
     notifyListeners();
   }
-
   List<DishDetails> filterDishesByCategory(CategoryData category) {
     Iterable<DishDetails> list = dishesList;
 
