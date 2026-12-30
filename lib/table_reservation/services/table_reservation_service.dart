@@ -1,7 +1,9 @@
 import 'dart:convert';
 
 import 'package:flutter_foodpage_plugin/table_reservation/models/enquire/enquire_model.dart';
+import 'package:flutter_foodpage_plugin/table_reservation/models/reservation/available_tables_request_model.dart';
 import 'package:flutter_foodpage_plugin/table_reservation/models/reservation/new_reservation_model.dart';
+import 'package:flutter_foodpage_plugin/table_reservation/models/reservation/table_availability_response_model.dart';
 import 'package:flutter_foodpage_plugin/table_reservation/models/send_message/send_message_model.dart';
 import 'package:flutter_foodpage_plugin/table_reservation/models/today/today_request_collection_model.dart';
 
@@ -74,6 +76,20 @@ class TableReservationService implements ReservationService {
     );
     if (details == null) return ResponseResult.failure;
     return ResponseResult.success;
+  }
+
+  @override
+  Future<TableAvailabilityResponseModel?> availableTables(
+    AvailableTablesRequestDataModel request,
+  ) async {
+    final response = await BaseClient.post(
+      api: ApiEndpoints.getAvailableTables,
+      data: request.toJson(),
+    );
+    if (response == null) return null;
+    final data = json.decode(response)['data'];
+    if (data == null) return null;
+    return TableAvailabilityResponseModel.fromMap(data);
   }
 
   @override

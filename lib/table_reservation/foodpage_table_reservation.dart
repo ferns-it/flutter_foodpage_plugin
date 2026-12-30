@@ -5,6 +5,8 @@ import 'dart:developer';
 import 'package:flutter_foodpage_plugin/flutter_foodpage_plugin.dart';
 import 'package:flutter_foodpage_plugin/order_online/constants/api_endpoints.dart';
 import 'package:flutter_foodpage_plugin/table_reservation/models/auth/auth_model.dart';
+import 'package:flutter_foodpage_plugin/table_reservation/models/reservation/available_tables_request_model.dart';
+import 'package:flutter_foodpage_plugin/table_reservation/models/reservation/table_availability_response_model.dart';
 import 'package:flutter_foodpage_plugin/table_reservation/models/send_message/send_message_model.dart';
 import 'package:flutter_foodpage_plugin/table_reservation/models/today/today_request_collection_model.dart';
 import 'package:flutter_foodpage_plugin/table_reservation/services/app_exception/app_exception.dart';
@@ -303,7 +305,33 @@ class FoodpageTableReservation {
       return ResponseResult.failure;
     }
   }
+Future<APIResponse<TableAvailabilityResponseModel>> getAvailableTables({
+  required DateTime bookingTime,
+  String? reservationId,
+}) async {
+  String two(int n) => n.toString().padLeft(2, '0');
+  final t = bookingTime;
+  final formattedTime = '${t.year}-${two(t.month)}-${two(t.day)} '
+      '${two(t.hour)}:${two(t.minute)}:${two(t.second)}';
 
+  try {
+    final response = await ReservationService.instance.availableTables(
+      AvailableTablesRequestDataModel(
+        bookingTime: formattedTime,
+        enquiryID: reservationId,
+      ),
+    );
+    if (response == null) {
+      return _throwNotFoundException<TableAvailabilityResponseModel>();
+    }
+    return APIResponse.completed(response);
+  } on AppExceptions catch (error) {
+    return APIResponse.error(error.message, exception: error);
+  } catch (e) {
+    log('getAvailableTables failed: $e');
+    return _throwUnknownErrorException<TableAvailabilityResponseModel>();
+  }
+}
   Future<APIResponse<ChatMessage>> sendMessageToCustomer(SendMessageModel message) async {
     final response = await ReservationService.instance.sendMessageToCustomer(
       message,

@@ -1,4 +1,6 @@
 import 'package:flutter_foodpage_plugin/flutter_foodpage_plugin.dart';
+import 'package:flutter_foodpage_plugin/table_reservation/models/reservation/available_tables_request_model.dart';
+import 'package:flutter_foodpage_plugin/table_reservation/models/reservation/table_availability_response_model.dart';
 import 'package:flutter_foodpage_plugin/table_reservation/models/today/today_request_collection_model.dart';
 import 'package:flutter_foodpage_plugin/table_reservation/services/table_reservation_service.dart';
 
@@ -9,7 +11,6 @@ abstract class ReservationService {
   static final ReservationService _instance = TableReservationService();
 
   static ReservationService get instance => _instance;
-
 
   Future<EnquirieModel?> newReservation(NewReservationModel reservation);
 
@@ -27,7 +28,9 @@ abstract class ReservationService {
   Future<ResponseResult> approveOrCancelReservation(
     ApproveOrCancelRequestModel payload,
   );
-
+  Future<TableAvailabilityResponseModel?> availableTables(
+    AvailableTablesRequestDataModel request,
+  );
   Future<ChatMessage?> sendMessageToCustomer(SendMessageModel message);
 
   Future<EnquirieModel?> collectAdvancePayment(String reservationId);
