@@ -78,6 +78,22 @@ class TableReservationService implements ReservationService {
     return ResponseResult.success;
   }
 
+  Future<ResponseResult> updateReservation(
+    ApproveOrCancelRequestModel base,
+    Map<String, dynamic> changes,
+  ) async {
+    final body = {
+      ...jsonDecode(base.toJson()) as Map<String, dynamic>,
+      ...changes,
+    };
+    final result = await BaseClient.put(
+      api: ApiEndpoints.updateRequest,
+      params: base.reservationId,
+      data: jsonEncode(body),
+    );
+    return result == null ? ResponseResult.failure : ResponseResult.success;
+  }
+
   @override
   Future<TableAvailabilityResponseModel?> availableTables(
     AvailableTablesRequestDataModel request,
