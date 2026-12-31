@@ -94,14 +94,32 @@ class TableReservationService implements ReservationService {
     return result == null ? ResponseResult.failure : ResponseResult.success;
   }
 
+  // @override
+  // Future<TableAvailabilityResponseModel?> availableTables(
+  //   AvailableTablesRequestDataModel request,
+  // ) async {
+  //   final response = await BaseClient.post(
+  //     api: ApiEndpoints.getAvailableTables,
+  //     data: request.toJson(),
+  //   );
+  //   if (response == null) return null;
+  //   final data = json.decode(response)['data'];
+  //   if (data == null) return null;
+  //   return TableAvailabilityResponseModel.fromMap(data);
+  // }
   @override
   Future<TableAvailabilityResponseModel?> availableTables(
     AvailableTablesRequestDataModel request,
   ) async {
+    print('Tables URL path: ${ApiEndpoints.getAvailableTables}');
+    print('Tables request: ${request.toJson()}');
+
     final response = await BaseClient.post(
       api: ApiEndpoints.getAvailableTables,
       data: request.toJson(),
     );
+    print('Tables response: $response');
+
     if (response == null) return null;
     final data = json.decode(response)['data'];
     if (data == null) return null;
