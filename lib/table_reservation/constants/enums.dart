@@ -16,6 +16,7 @@ enum ReservationStatusUpdate {
   cancelled(label: "Cancelled"),
   approved(label: "Approved"),
   completed(label: "Completed"),
+  seated(label: "Seated"),
   requested(label: 'Requested');
 
   const ReservationStatusUpdate({required this.label});
